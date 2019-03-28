@@ -23,9 +23,21 @@ public class main {
 	}
 	
 	private void befehlsaufruf(int i) {
-		switch (befehle[i]) {
-		case 0x111:	addWF();
+		int zwSpeicher = befehle[i] >> 8;
+		int erste2Bits = zwSpeicher & 0b11;
+		erste2Bits = erste2Bits << 8;
+		switch (erste2Bits) {
+		case 0b00: zeroStartCommand(i);
+		case 0b10: ; //TODO!!!!!!!!!!!!!!!
+		}
 		
+	}
+
+	private void zeroStartCommand(int i) {
+		int zwSpeicher = befehle[i] >> 6;
+		int zweite2Bits = zwSpeicher & 0b11;
+		zweite2Bits = zweite2Bits << 6;
+		switch (zweite2Bits) {
 		
 		}
 		
