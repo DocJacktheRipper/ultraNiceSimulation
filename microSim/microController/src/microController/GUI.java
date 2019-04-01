@@ -1,0 +1,122 @@
+package microController;
+
+
+
+
+
+import java.awt.Desktop;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import javafx.application.Application;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+public class GUI extends Application{
+
+	FileChooser choosing = new FileChooser();
+TextArea lst = new TextArea();
+Button button1 = new Button();
+Button button2 = new Button();
+Button filebutton = new Button();
+Desktop desktop = Desktop.getDesktop();
+
+
+Einleser leser = new Einleser();
+
+	
+	
+	
+	
+	@Override
+	public void start(Stage primaryStage) throws IOException {
+		
+        filebutton.setOnAction(
+                new EventHandler<ActionEvent>() {
+                    @Override
+                    public void handle(final ActionEvent e) {
+                    	 configureFileChooser(choosing);
+                        File file = choosing.showOpenDialog(primaryStage);
+                        if (file != null) {
+                        	BufferedReader buffer = null;
+							try {
+								buffer = new BufferedReader(new FileReader(file));
+							} catch (FileNotFoundException e2) {
+								// TODO Auto-generated catch block
+								e2.printStackTrace();
+							}
+                        	try {
+								lst.setText(leser.text(buffer));
+							} catch (IOException e1) {
+								// TODO Auto-generated catch block
+								e1.printStackTrace();
+							}
+                        }
+                    }
+                });
+		
+	
+
+	    
+	    
+	    
+	    BorderPane root = new BorderPane();
+	    HBox unten = new HBox();
+	    VBox controls = new VBox();
+	
+	    
+	    
+        controls.getChildren().addAll(button1, button2);
+	    unten.getChildren().add(lst);
+	    unten.getChildren().add(controls);
+	    root.setBottom(unten);
+	    root.setTop(filebutton);
+	    
+
+
+
+	    lst.setMinHeight(500);
+	    lst.setMinWidth(700);
+	    lst.setMaxHeight(500);
+	    lst.setMaxWidth(700);
+	    filebutton.setMinWidth(100);
+	    filebutton.setText("Datei wählen...");
+	    primaryStage.setTitle("Hello World!");
+	    primaryStage.setScene(new Scene(root, 1400, 900));
+	    primaryStage.show();
+	    
+	    
+	}
+
+    private static void configureFileChooser(final FileChooser fileChooser){                           
+    fileChooser.setTitle("View Pictures");
+    fileChooser.setInitialDirectory(new File(System.getProperty("user.home"))); 
+
+
+}
+	
+	
+	
+	
+	public static void main(String[] args) {
+	     launch(args);
+	}
+}
+
+
