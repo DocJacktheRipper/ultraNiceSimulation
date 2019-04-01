@@ -8,6 +8,10 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileFilter;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
 public class Einleser {
 	
 	
@@ -17,27 +21,28 @@ public class Einleser {
 
 
 	public void komplett() throws IOException {
-		BufferedReader buffer = new BufferedReader(new FileReader("C:/Users/Benjamin/Desktop/GIT/MeinGit/microSim/assemblerProgramme/TPicSim1.LST"));
+	    
+		BufferedReader buffer = new BufferedReader(
+				new FileReader("C:/Users/Benjamin/Desktop/GIT/MeinGit/microSim/assemblerProgramme/TPicSim1.LST"));
 		
 		String line;
 		while ((line = buffer.readLine()) != null) {
 			System.out.println(line);
 		}
+		werte(buffer);
 		buffer.close();
 		
 	}
 	
 	
-	public void werte() throws IOException {
-		BufferedReader buffer = new BufferedReader(new FileReader("C:/Users/Benjamin/Desktop/GIT/MeinGit/microSim/assemblerProgramme/TPicSim1.LST"));
-		
+	public void werte(BufferedReader buffer) throws IOException {
 		String line;
 		int i = 0;
 		while ((line = buffer.readLine()) != null) {
 			if(line.substring(0, 1).equals("0")) {
 				
 				String befehl = line.substring(5, 9);
-				main.befehle[i] = Integer.parseInt(befehl, 16);
+				main.programmBefehle[i] = Integer.parseInt(befehl, 16);
 	
 //				System.out.println(line);
 //				System.out.println(Befehle[i]);
@@ -80,4 +85,3 @@ public class Einleser {
 //		String zeilenText =  stringBuilder.toString();
 //}
 }
-
