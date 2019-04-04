@@ -36,6 +36,7 @@ Button button1 = new Button();
 Button button2 = new Button();
 Button filebutton = new Button();
 Desktop desktop = Desktop.getDesktop();
+File AssemblerText;
 
 
 Einleser leser = new Einleser();
@@ -52,11 +53,11 @@ Einleser leser = new Einleser();
                     @Override
                     public void handle(final ActionEvent e) {
                     	 configureFileChooser(choosing);
-                        File file = choosing.showOpenDialog(primaryStage);
-                        if (file != null) {
+                    	 AssemblerText = choosing.showOpenDialog(primaryStage);
+                        if (AssemblerText != null) {
                         	BufferedReader buffer = null;
 							try {
-								buffer = new BufferedReader(new FileReader(file));
+								buffer = new BufferedReader(new FileReader(AssemblerText));
 							} catch (FileNotFoundException e2) {
 								// TODO Auto-generated catch block
 								e2.printStackTrace();
