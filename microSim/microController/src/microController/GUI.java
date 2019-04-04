@@ -16,6 +16,7 @@ import java.util.logging.Logger;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
@@ -33,7 +34,7 @@ public class GUI extends Application implements Sim{
 	FileChooser choosing = new FileChooser();
 TextArea lst = new TextArea();
 Button action = new Button();
-Button button2 = new Button();
+Button step = new Button();
 Button filebutton = new Button();
 Desktop desktop = Desktop.getDesktop();
 File AssemblerText;
@@ -80,9 +81,11 @@ String string = null;
                     @Override
                     public void handle(final ActionEvent e) {
 
-
-                    	decoder.befehlsaufruf(0);
+                    for(int i=0; i<leser.maxBefehle; i++) {
+                    	decoder.befehlsaufruf(i);
                     }
+                    	
+                   }
                 });
         
         
@@ -95,10 +98,12 @@ String string = null;
 	    BorderPane root = new BorderPane();
 	    HBox unten = new HBox();
 	    VBox controls = new VBox();
+	    
+
 	
 	    
 	    
-        controls.getChildren().addAll(action, button2);
+        controls.getChildren().addAll(action, step);
 	    unten.getChildren().add(lst);
 	    unten.getChildren().add(controls);
 	    root.setBottom(unten);
@@ -113,7 +118,17 @@ String string = null;
 	    lst.setMaxWidth(700);
 	    filebutton.setMinWidth(100);
 	    filebutton.setText("Datei wählen...");
-	    primaryStage.setTitle("Hello World!");
+	    
+	    action.setMinWidth(100);
+	    action.setText("Run");
+	    step.setMinWidth(100);
+	    step.setText("Step");
+	    
+	    HBox.setMargin(lst, new Insets(10,10,10,10));
+	    VBox.setMargin(action, new Insets(1,1,1,100));
+	    VBox.setMargin(step, new Insets(10,1,1,100));
+	  
+	    primaryStage.setTitle("PIC 16F84");
 	    primaryStage.setScene(new Scene(root, 1400, 900));
 	    primaryStage.show();
 	    

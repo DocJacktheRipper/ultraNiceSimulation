@@ -10,6 +10,7 @@ import java.io.InputStreamReader;
 
 public class Einleser implements Sim {
 	
+	public int maxBefehle = 0;
 	
 	public Einleser() {
 		
@@ -18,7 +19,8 @@ public class Einleser implements Sim {
 	public String text(BufferedReader buffIn) throws IOException {
 	    StringBuilder everything = new StringBuilder();
 	    String line;
-	    int i = 0;
+	    
+	    
 	    while( (line = buffIn.readLine()) != null) {
 	       everything.append("\r\n");
 	       everything.append(line);
@@ -26,10 +28,10 @@ public class Einleser implements Sim {
 	       if(line.substring(0, 1).equals("0")) {
 				
 				String befehl = line.substring(5, 9);
-				programmBefehle[i] = Integer.parseInt(befehl, 16);
+				programmBefehle[maxBefehle] = Integer.parseInt(befehl, 16);
 	
-				System.out.println(programmBefehle[i]);
-				i++;
+				System.out.println(programmBefehle[maxBefehle]);
+				maxBefehle++;
 			}
 	    }
 	    return everything.toString();
