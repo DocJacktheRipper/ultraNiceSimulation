@@ -1,48 +1,71 @@
 package microController;
 
 public class CommandFinder {
-	commandList alleBefehle = new commandList();
+	CommandList alleBefehle = new CommandList();
 	int[] programmBefehle;
 
 	public CommandFinder(int[] programmBefehle) {
 		this.programmBefehle = programmBefehle;
+		befehlsaufruf(0);
 	}
 	
-	private void befehlsaufruf(int i) {
-		int command = programmBefehle[i];
+	private void befehlsaufruf(int i) 
+	{
+		int currentC = programmBefehle[i];
+		// Bitmaske der ersten "6" Bits (9.-14. Stelle)
+		int first2Hexes = (currentC >> 8);
+		System.out.println(first2Hexes);
 		
-		if( (command & 0xF0) == 0x00) {
-			noOperands(command);
+		switch (first2Hexes) 
+		{
+		// Literal & Control Operations
+		case 0x30:
+		case 0x31:
+		case 0x32: 	
+		case 0x33: 	alleBefehle.MOVLW(currentC); break;
+		case 0x3E:	alleBefehle.ADDLW(currentC); break;
+		case 0x3C:	alleBefehle.SUBLW(currentC); break;
+		
+		case 0x20:	alleBefehle.CALL(currentC); break;
+		case 0x28:	alleBefehle.GOTO(currentC); break;
+		
+		 // Byteoriented Operations
+		case 0x0:	zeroStartCommands(currentC); // U.A. MOVWF & SLEEP
+					break;
+		case 0x8:	alleBefehle.MOVF(currentC);
+		case 0x7:	alleBefehle.ADDWF(currentC);
+		case 0x2:	alleBefehle.SUBWF(currentC);
+
+		case 0xB:	alleBefehle.DECFSZ(currentC);
+		case 0xF:	alleBefehle.INCFSZ(currentC);
+		case 0xD:	alleBefehle.RLF(currentC);
+		case 0xC:	alleBefehle.RRF(currentC);
+		
+		 // Bitoriented Operations
+		case 0x14:	alleBefehle.BSF(currentC);
+		case 0x10:	alleBefehle.BCF(currentC);
+		case 0x18:	alleBefehle.BTFSC(currentC);
+		case 0x1C:	alleBefehle.BTFSS(currentC);
+		
+		case 0x01:	
+			if(currentC == 0xFF) {
+				alleBefehle.CLRF(currentC);
+			} else if(currentC == 0x7F) {
+				alleBefehle.CLRW();
+			}
+			else System.out.println("Fehler");
+		default: System.out.println("Befehl nicht implementiert!");
 		}
-		
-//		int zwSpeicher = programmBefehle[i] >> 8;
-//		int erste2Bits = zwSpeicher & 0b11;
-//		erste2Bits = erste2Bits << 8;
-//		switch (erste2Bits) {
-//		case 0b00: zeroStartCommand(i);
-//		case 0b10 | 0b11 : ; //TODO!!!!!!!!!!!!!!!
-//		}
-		
 	}
 
-	private void noOperands(int command) {
-		switch(command) {
-		case 0b1100100: alleBefehle.CLRWDT();
-		case 0x63: alleBefehle.SLEEP();
-		}
-	}
-
-	private void zeroStartCommand(int i) {
-		int zwSpeicher = programmBefehle[i] >> 6;
-		int zweite2Bits = zwSpeicher & 0b11;
-		zweite2Bits = zweite2Bits << 6;
-		switch (zweite2Bits) {
+	private void zeroStartCommands(int currentC) {
+		System.out.println("Noch nicht entschieden.");
 		
+		switch (currentC) 
+		{
+		case 0x63:	alleBefehle.SLEEP();	
 		}
 	}
-
-	
-	
 
 	
 	
