@@ -28,18 +28,21 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
-public class GUI extends Application{
+public class GUI extends Application implements Sim{
 
 	FileChooser choosing = new FileChooser();
 TextArea lst = new TextArea();
-Button button1 = new Button();
+Button action = new Button();
 Button button2 = new Button();
 Button filebutton = new Button();
 Desktop desktop = Desktop.getDesktop();
 File AssemblerText;
+BufferedReader buffer = null;
 
 
 Einleser leser = new Einleser();
+
+String string = null;
 
 	
 	
@@ -55,7 +58,7 @@ Einleser leser = new Einleser();
                     	 configureFileChooser(choosing);
                     	 AssemblerText = choosing.showOpenDialog(primaryStage);
                         if (AssemblerText != null) {
-                        	BufferedReader buffer = null;
+                        	buffer = null;
 							try {
 								buffer = new BufferedReader(new FileReader(AssemblerText));
 							} catch (FileNotFoundException e2) {
@@ -71,6 +74,18 @@ Einleser leser = new Einleser();
                         }
                     }
                 });
+        
+        action.setOnAction(
+                new EventHandler<ActionEvent>() {
+                    @Override
+                    public void handle(final ActionEvent e) {
+
+
+                    	decoder.befehlsaufruf(0);
+                    }
+                });
+        
+        
 		
 	
 
@@ -83,7 +98,7 @@ Einleser leser = new Einleser();
 	
 	    
 	    
-        controls.getChildren().addAll(button1, button2);
+        controls.getChildren().addAll(action, button2);
 	    unten.getChildren().add(lst);
 	    unten.getChildren().add(controls);
 	    root.setBottom(unten);
@@ -107,7 +122,8 @@ Einleser leser = new Einleser();
 
     private static void configureFileChooser(final FileChooser fileChooser){                           
     fileChooser.setTitle("View Pictures");
-    fileChooser.setInitialDirectory(new File(System.getProperty("user.home"))); 
+    new File(System.setProperty("assemblerProgramme", "./microSim/assemblerProgramme"));
+    fileChooser.setInitialDirectory(new File(System.getProperty("assemblerProgramme"))); 
 
 
 }

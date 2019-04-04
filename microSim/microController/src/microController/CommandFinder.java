@@ -1,15 +1,14 @@
 package microController;
 
-public class CommandFinder {
+public class CommandFinder implements Sim {
 	CommandList alleBefehle = new CommandList();
 	int[] programmBefehle;
 
-	public CommandFinder(int[] programmBefehle) {
-		this.programmBefehle = programmBefehle;
-		befehlsaufruf(0);
+	public CommandFinder() {
+		this.programmBefehle = Sim.programmBefehle;
 	}
 	
-	private void befehlsaufruf(int i) 
+	public void befehlsaufruf(int i) 
 	{
 		int currentC = programmBefehle[i];
 		// Bitmaske der ersten "6" Bits (9.-14. Stelle)

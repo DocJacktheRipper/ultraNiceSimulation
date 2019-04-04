@@ -8,7 +8,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
-public class Einleser {
+public class Einleser implements Sim {
 	
 	
 	public Einleser() {
@@ -18,9 +18,19 @@ public class Einleser {
 	public String text(BufferedReader buffIn) throws IOException {
 	    StringBuilder everything = new StringBuilder();
 	    String line;
+	    int i = 0;
 	    while( (line = buffIn.readLine()) != null) {
 	       everything.append("\r\n");
 	       everything.append(line);
+	       
+	       if(line.substring(0, 1).equals("0")) {
+				
+				String befehl = line.substring(5, 9);
+				programmBefehle[i] = Integer.parseInt(befehl, 16);
+	
+				System.out.println(programmBefehle[i]);
+				i++;
+			}
 	    }
 	    return everything.toString();
 	} //geklaut!!
@@ -38,21 +48,24 @@ public class Einleser {
 	}
 	
 	
-	public void werte() throws IOException {
-		BufferedReader buffer = new BufferedReader(new FileReader("microSim/assemblerProgramme/TPicSim1.LST"));
+	public void werte(String path) throws IOException {
 		
+		BufferedReader buffer = new BufferedReader(new FileReader(path));
 		String line;
 		int i = 0;
 		while ((line = buffer.readLine()) != null) {
 			if(line.substring(0, 1).equals("0")) {
 				
 				String befehl = line.substring(5, 9);
-				main.programmBefehle[i] = Integer.parseInt(befehl, 16);
+				programmBefehle[i] = Integer.parseInt(befehl, 16);
 	
 //				System.out.println(line);
-//				System.out.println(Befehle[i]);
+				System.out.println(programmBefehle[i]);
 				i++;
+			}
 		}
+		System.out.println("Länge: " + programmBefehle.length);
+
 		buffer.close();
 		
 	}
@@ -88,6 +101,6 @@ public class Einleser {
 //		System.out.println(stringBuilder.toString());
 //		String zeilenText =  stringBuilder.toString();
 //}
-}
+//}
 }
 
