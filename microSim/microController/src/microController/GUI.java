@@ -28,7 +28,7 @@ public class GUI extends Application implements Sim
 
 	ListView<String> lst = new ListView<String>();
 
-	Button action = new Button();
+	Button run = new Button();
 
 	Button step = new Button();
 
@@ -65,17 +65,14 @@ public class GUI extends Application implements Sim
 						e2.printStackTrace();
 					}
 					try {
-						int zeile = 0;
+						
 						String line;
 						while ((line = buffer.readLine()) != null) {
 							
 							lst.getItems().add(line);
-							
-							
-							
 
 							
-							zeile++;
+							
 						
 						}
 						
@@ -87,6 +84,9 @@ public class GUI extends Application implements Sim
 							break;
 						}
 						}
+						
+						
+						leser.werte(AssemblerText.toString());
 
 						
 					} catch (IOException e1) {
@@ -97,13 +97,15 @@ public class GUI extends Application implements Sim
 			}
 		});
 
-		action.setOnAction(new EventHandler<ActionEvent>() {
+		run.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
+			
 			public void handle(final ActionEvent e)
 			{
 
 				for (int i = 0; i < leser.maxBefehle; i++) {
 					decoder.befehlsaufruf(i);
+					
 				}
 
 			}
@@ -113,7 +115,7 @@ public class GUI extends Application implements Sim
 		HBox unten = new HBox();
 		VBox controls = new VBox();
 
-		controls.getChildren().addAll(action, step);
+		controls.getChildren().addAll(run, step);
 		unten.getChildren().add(lst);
 		unten.getChildren().add(controls);
 		root.setBottom(unten);
@@ -126,13 +128,13 @@ public class GUI extends Application implements Sim
 		filebutton.setMinWidth(100);
 		filebutton.setText("Datei wählen...");
 
-		action.setMinWidth(100);
-		action.setText("Run");
+		run.setMinWidth(100);
+		run.setText("Run");
 		step.setMinWidth(100);
 		step.setText("Step");
 
 		HBox.setMargin(lst, new Insets(10, 10, 10, 10));
-		VBox.setMargin(action, new Insets(1, 1, 1, 100));
+		VBox.setMargin(run, new Insets(1, 1, 1, 100));
 		VBox.setMargin(step, new Insets(10, 1, 1, 100));
 
 		primaryStage.setTitle("PIC 16F84");

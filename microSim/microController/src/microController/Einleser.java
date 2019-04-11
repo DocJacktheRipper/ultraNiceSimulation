@@ -14,26 +14,7 @@ public class Einleser implements Sim
 
 	}
 
-	public String text(BufferedReader buffIn) throws IOException
-	{
-		StringBuilder everything = new StringBuilder();
-		String line;
 
-		while ((line = buffIn.readLine()) != null) {
-			everything.append("\r\n");
-			everything.append(line);
-
-			if (line.substring(0, 1).equals("0")) {
-
-				String befehl = line.substring(5, 9);
-				programmBefehle[maxBefehle] = Integer.parseInt(befehl, 16);
-
-				System.out.println(programmBefehle[maxBefehle]);
-				maxBefehle++;
-			}
-		}
-		return everything.toString();
-	} // geklaut!!
 
 	public void komplett() throws IOException
 	{
@@ -53,16 +34,16 @@ public class Einleser implements Sim
 
 		BufferedReader buffer = new BufferedReader(new FileReader(path));
 		String line;
-		int i = 0;
+		
 		while ((line = buffer.readLine()) != null) {
 			if (line.substring(0, 1).equals("0")) {
 
 				String befehl = line.substring(5, 9);
-				programmBefehle[i] = Integer.parseInt(befehl, 16);
+				programmBefehle[maxBefehle] = Integer.parseInt(befehl, 16);
 
 				// System.out.println(line);
-				System.out.println(programmBefehle[i]);
-				i++;
+				System.out.println(programmBefehle[maxBefehle]);
+				maxBefehle++;;
 			}
 		}
 		System.out.println("Länge: " + programmBefehle.length);
