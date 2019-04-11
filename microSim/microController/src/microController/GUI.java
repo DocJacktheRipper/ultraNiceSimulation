@@ -86,7 +86,7 @@ public class GUI extends Application implements Sim
 						}
 						
 						
-						leser.werte(AssemblerText.toString());
+						
 
 						
 					} catch (IOException e1) {
@@ -103,6 +103,12 @@ public class GUI extends Application implements Sim
 			public void handle(final ActionEvent e)
 			{
 
+				try {
+					leser.werte(AssemblerText.toString());
+				} catch (IOException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
 				for (int i = 0; i < leser.maxBefehle; i++) {
 					decoder.befehlsaufruf(i);
 					

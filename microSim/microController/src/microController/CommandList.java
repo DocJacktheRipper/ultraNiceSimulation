@@ -1,25 +1,41 @@
 package microController;
 
-public class CommandList
+public class CommandList implements Sim
 {
 	public CommandList()
 	{
 
 	}
+	public void MOVWF(int currentC) {
+		System.out.println("MOVLW" + register.wReg);
+	}
+	
+	
 
 	public void MOVLW(int currentC)
 	{
-		System.out.println("MOVLW");
+		currentC = currentC & 0xFF;
+		register.wReg = currentC;
+		System.out.println("MOVLW" + register.wReg);
 	}
 
 	public void ADDLW(int currentC)
 	{
-		System.out.println("ADDLW");
+		currentC = currentC & 0xFF;
+		register.wReg = register.wReg + currentC;
+		System.out.println("ADDLW" + register.wReg);
 	}
 
 	public void SUBLW(int currentC)
 	{
-		System.out.println("SUBLW");
+		
+		
+		currentC = currentC & 0xFF;
+		currentC = ~ currentC;
+		
+		
+		register.wReg = register.wReg + currentC;
+		System.out.println("SUBLW" + register.wReg);
 	}
 
 	public void CALL(int currentC)
