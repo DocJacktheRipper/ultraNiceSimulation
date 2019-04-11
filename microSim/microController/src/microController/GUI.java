@@ -73,14 +73,19 @@ public class GUI extends Application implements Sim
 							
 							
 							
-							if (line.substring(0, 1).equals("0")) {
-								lst.requestFocus();
-								lst.getSelectionModel().select(zeile);
-								lst.scrollTo(zeile);
-							}
+
 							
 							zeile++;
 						
+						}
+						
+						for(int i = 0; i < lst.getItems().size(); i++) {
+						if (lst.getItems().get(i).substring(0, 1).equals("0")) {
+							lst.requestFocus();
+							lst.getSelectionModel().select(i);
+							lst.scrollTo(i);
+							break;
+						}
 						}
 
 						
