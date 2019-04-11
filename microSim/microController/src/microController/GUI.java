@@ -13,6 +13,7 @@ import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -25,7 +26,7 @@ public class GUI extends Application implements Sim
 
 	FileChooser choosing = new FileChooser();
 
-	TextArea lst = new TextArea();
+	ListView<String> lst = new ListView<String>();
 
 	Button action = new Button();
 
@@ -42,6 +43,8 @@ public class GUI extends Application implements Sim
 	Einleser leser = new Einleser();
 
 	String string = null;
+	
+	
 
 	@Override
 	public void start(Stage primaryStage) throws IOException
@@ -62,7 +65,25 @@ public class GUI extends Application implements Sim
 						e2.printStackTrace();
 					}
 					try {
-						lst.setText(leser.text(buffer));
+						int zeile = 0;
+						String line;
+						while ((line = buffer.readLine()) != null) {
+							
+							lst.getItems().add(line);
+							
+							
+							
+							if (line.substring(0, 1).equals("0")) {
+								lst.requestFocus();
+								lst.getSelectionModel().select(zeile);
+								lst.scrollTo(zeile);
+							}
+							
+							zeile++;
+						
+						}
+
+						
 					} catch (IOException e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();
@@ -127,6 +148,7 @@ public class GUI extends Application implements Sim
 
 	public static void main(String[] args)
 	{
+		
 		launch(args);
 	}
 }
