@@ -167,8 +167,19 @@ public class CommandFinder implements Sim
 			alleBefehle.SLEEP();
 			return;
 		}
-
-		System.out.println("Noch nicht entschieden.");
+		if( (currentC & 0x64) == 0x64) {
+			System.out.println("CLRWDT");
+			return;
+		}
+		if( (currentC & 0x9) == 0x9) {
+			System.out.println("RETFIE");
+			return;
+		}
+		if( (currentC & 0x8) == 0x8) {
+			System.out.println("RETURN");
+			return;
+		}
+		System.out.println("NOP");
 	}
 
 	// public void firstTry(int i)

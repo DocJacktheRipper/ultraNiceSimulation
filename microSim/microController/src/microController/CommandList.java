@@ -7,7 +7,7 @@ public class CommandList implements Sim
 
 	}
 	public void MOVWF(int currentC) {
-		System.out.println("MOVLW" + register.wReg);
+		System.out.println("MOVWF");
 	}
 	
 	
@@ -16,7 +16,7 @@ public class CommandList implements Sim
 	{
 		currentC = currentC & 0xFF;
 		register.wReg = currentC;
-		System.out.println("MOVLW" + register.wReg);
+		System.out.println("MOVLW");
 	}
 
 	public void ADDLW(int currentC)
@@ -105,20 +105,17 @@ public class CommandList implements Sim
 
 	public void SLEEP()
 	{
-		// TODO Auto-generated method stub
-
+		System.out.println("SLEEP");
 	}
 
 	public void CLRF(int currentC)
 	{
-		// TODO Auto-generated method stub
-
+		System.out.println("CLRF");
 	}
 
 	public void CLRW()
 	{
-		// TODO Auto-generated method stub
-
+		System.out.println("CLRW");
 	}
 
 }

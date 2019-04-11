@@ -2,7 +2,7 @@ package microController;
 
 public class Register{
 
-	public static int wReg = 0;
+	public int wReg = 0;
 	
 	public static int[] stack = new int[8];
 	
