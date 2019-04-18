@@ -31,19 +31,19 @@ public class CommandFinder implements Sim
 
 		switch (currentC >> 12) {
 		case 3:
-			System.out.println("Erstes Hex: 	3");
+			//System.out.println("Erstes Hex: 	3");
 			startWith3(currentC);
 			break;
 		case 2:
-			System.out.println("Erstes Hex:	2");
+			//System.out.println("Erstes Hex:	2");
 			startWith2(currentC);
 			break;
 		case 1:
-			System.out.println("Erstes Hex: 	1");
+			//System.out.println("Erstes Hex: 	1");
 			startWith1(currentC);
 			break;
 		case 0:
-			System.out.println("Erstes Hex: 	0");
+			//System.out.println("Erstes Hex: 	0");
 			startWith0(currentC);
 			break;
 
@@ -59,18 +59,38 @@ public class CommandFinder implements Sim
 	 */
 	private void startWith3(int currentC)
 	{
-		currentC = currentC >> 8;
-		currentC = currentC & 0x0F;
+		int temp = currentC >> 8;
+		temp = temp & 0x0F;
 
-		if ((currentC & 0xE) == 0xE) {
+		if ((temp & 0xE) == 0xE) {
 			alleBefehle.ADDLW(currentC);
 			return;
 		}
-		if ((currentC & 0xC) == 0xC) {
+		if ((temp & 0xC) == 0xC) {
 			alleBefehle.SUBLW(currentC);
 			return;
 		}
-		alleBefehle.MOVLW(currentC);
+		if ((temp & 0xC) == 0x0) {
+			alleBefehle.MOVLW(currentC);
+			return;
+		}
+		if ((temp & 0xF) == 0x9) {
+			alleBefehle.ANDLW(currentC);
+			return;
+		}
+		if ((temp & 0xF) == 0x8) {
+			alleBefehle.IORLW(currentC);
+			return;
+		}
+		if ((temp & 0xF) == 0xA) {
+			alleBefehle.XORLW(currentC);
+			return;
+		}
+		if ((temp & 0xC) == 0x4) {
+			alleBefehle.RETLW(currentC);
+			return;
+		}
+		System.out.println("Noch nicht implementiert.");
 	}
 
 	/**
@@ -181,76 +201,4 @@ public class CommandFinder implements Sim
 		}
 		System.out.println("NOP");
 	}
-
-	// public void firstTry(int i)
-	// {
-	// int currentC = programmBefehle[i];
-	// // Bitmaske der ersten "6" Bits (9.-14. Stelle)
-	// int first2Hexes = (currentC >> 8);
-	// System.out.println(first2Hexes);
-	//
-	// switch (first2Hexes) {
-	// // Literal & Control Operations
-	// case 0x30:
-	// case 0x31:
-	// case 0x32:
-	// case 0x33:
-	// alleBefehle.MOVLW(currentC);
-	// break;
-	// case 0x3E:
-	// alleBefehle.ADDLW(currentC);
-	// break;
-	// case 0x3C:
-	// alleBefehle.SUBLW(currentC);
-	// break;
-	//
-	// case 0x20:
-	// alleBefehle.CALL(currentC);
-	// break;
-	// case 0x28:
-	// alleBefehle.GOTO(currentC);
-	// break;
-	//
-	// // Byteoriented Operations
-	// case 0x0:
-	// zeroStartCommands(currentC); // U.A. MOVWF & SLEEP
-	// break;
-	// case 0x8:
-	// alleBefehle.MOVF(currentC);
-	// case 0x7:
-	// alleBefehle.ADDWF(currentC);
-	// case 0x2:
-	// alleBefehle.SUBWF(currentC);
-	//
-	// case 0xB:
-	// alleBefehle.DECFSZ(currentC);
-	// case 0xF:
-	// alleBefehle.INCFSZ(currentC);
-	// case 0xD:
-	// alleBefehle.RLF(currentC);
-	// case 0xC:
-	// alleBefehle.RRF(currentC);
-	//
-	// // Bitoriented Operations
-	// case 0x14:
-	// alleBefehle.BSF(currentC);
-	// case 0x10:
-	// alleBefehle.BCF(currentC);
-	// case 0x18:
-	// alleBefehle.BTFSC(currentC);
-	// case 0x1C:
-	// alleBefehle.BTFSS(currentC);
-	//
-	// case 0x01:
-	// if (currentC == 0xFF) {
-	// alleBefehle.CLRF(currentC);
-	// } else if (currentC == 0x7F) {
-	// alleBefehle.CLRW();
-	// } else
-	// System.out.println("Fehler");
-	// default:
-	// System.out.println("Befehl nicht implementiert!");
-	// }
-	// }
-
 }

@@ -13,6 +13,7 @@ import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -32,6 +33,8 @@ public class GUI extends Application implements Sim
 	Button step = new Button();
 
 	Button filebutton = new Button();
+	
+	Label wreg = new Label();
 
 	Desktop desktop = Desktop.getDesktop();
 
@@ -110,6 +113,7 @@ public class GUI extends Application implements Sim
 				}
 				for (int i = 0; i < leser.maxBefehle; i++) {
 					decoder.befehlsaufruf(i);
+					wreg.setText("W-Register: " + register.wReg);
 					
 				}
 
@@ -120,7 +124,8 @@ public class GUI extends Application implements Sim
 		HBox unten = new HBox();
 		VBox controls = new VBox();
 
-		controls.getChildren().addAll(run, step);
+		controls.getChildren().addAll(run, step, wreg);
+		wreg.setText("W-Register");
 		unten.getChildren().add(lst);
 		unten.getChildren().add(controls);
 		root.setBottom(unten);

@@ -6,6 +6,12 @@ public class CommandList implements Sim
 	{
 
 	}
+
+	private int indirect(int currentC) {
+		return register.fReg[4];
+	}
+
+	
 	public void MOVWF(int currentC) {
 		System.out.println("MOVWF");
 	}
@@ -16,25 +22,26 @@ public class CommandList implements Sim
 	{
 		currentC = currentC & 0xFF;
 		register.wReg = currentC;
-		System.out.println("MOVLW");
+		System.out.println("MOVLW " + register.wReg);
 	}
 
 	public void ADDLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
 		register.wReg = register.wReg + currentC;
-		System.out.println("ADDLW" + register.wReg);
+		if (register.wReg >= 255) {
+			// Set bit 0 of status-register to one to signal an overflow
+		}
+		System.out.println("ADDLW " + register.wReg);
 	}
 
 	public void SUBLW(int currentC)
 	{
-		
-		
 		currentC = currentC & 0xFF;
 		currentC = ~ currentC;
+		currentC++;
 		
-		
-		register.wReg = register.wReg + currentC;
+		ADDLW(currentC);
 		System.out.println("SUBLW" + register.wReg);
 	}
 
@@ -50,16 +57,51 @@ public class CommandList implements Sim
 
 	public void MOVF(int currentC)
 	{
+		currentC = currentC & 0xFF;
+		
+		if((currentC & 0x880) == 0x880) {
+			
+		}
+		
 		System.out.println("MOVF");
 	}
 
 	public void ADDWF(int currentC)
 	{
+		currentC = currentC & 0xFF;
+		int wert = register.wReg + register.fReg[currentC];
+		
+		
+		if((currentC >> 7)==0) {
+			register.wReg = wert;
+		}
+		else {
+			if(currentC == 0) {
+				currentC = indirect(currentC);
+			}
+			register.fReg[currentC] = wert;
+		}
 		System.out.println("ADDWF");
 	}
 
+	
+
 	public void SUBWF(int currentC)
 	{
+		currentC = currentC & 0xFF;
+		int alu = register.fReg[currentC];
+		alu = (~alu)+1;
+		
+		int wert = register.wReg + alu;
+		
+		if((currentC >> 7)==0) {
+			register.wReg = wert;
+		}
+		else {
+			register.fReg[currentC] = wert;
+		}
+		
+		
 		System.out.println("SUBWF");
 	}
 
@@ -116,6 +158,22 @@ public class CommandList implements Sim
 	public void CLRW()
 	{
 		System.out.println("CLRW");
+	}
+
+	
+	public void IORLW(int currentC) {
+		System.out.println("IORLW");
+	}
+	public void XORLW(int currentC) {
+		System.out.println("XORLW");
+	}
+	public void ANDLW(int currentC) {
+		System.out.println("ANDLW");
+	}
+	
+
+	public void RETLW(int currentC) {
+		System.out.println("RETLW");
 	}
 
 }
