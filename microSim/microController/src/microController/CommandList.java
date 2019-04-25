@@ -22,6 +22,9 @@ public class CommandList implements Sim
 			reg.fReg[currentC] = wert;
 		}
 	}
+	private void setZ() {
+		reg.fReg[0x03] = reg.fReg[0x03] | 0b100;
+	}
 
 	
 	public void MOVWF(int currentC) {
@@ -40,10 +43,17 @@ public class CommandList implements Sim
 	public void ADDLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
-		reg.wReg = reg.wReg + currentC;
-		if (reg.wReg >= 255) {
-			// Set bit 0 of status-reg to one to signal an overflow
+		
+		int wert = reg.wReg + currentC;
+		if (reg.wReg > 255) {
+			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
+			reg.fReg[0x03] = reg.fReg[0x03] | 0b1;
+			wert = wert - 0xFF;
 		}
+		if(wert == 0) {
+			setZ();
+		}
+		reg.wReg = wert;
 		System.out.println("ADDLW " + reg.wReg);
 	}
 
@@ -56,14 +66,55 @@ public class CommandList implements Sim
 		ADDLW(currentC);
 		System.out.println("SUBLW" + reg.wReg);
 	}
+	public void ADDWF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		int wert = reg.wReg + reg.fReg[currentC];
+		
+		if (reg.wReg > 255) {
+			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
+			reg.fReg[0x03] = reg.fReg[0x03] | 0b1;
+			wert = wert - 0xFF;
+		}
+		if(wert == 0) {
+			setZ();
+		}
+		
+		destiny(currentC, wert);
+//		if((currentC >> 7)==0) {
+//			reg.wReg = wert;
+//		}
+//		else {
+//			if(currentC == 0) {
+//				currentC = indirect(currentC);
+//			}
+//			reg.fReg[currentC] = wert;
+//		}
+		System.out.println("ADDWF");
+	}
+
+	public void SUBWF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		int alu = reg.fReg[currentC];
+		alu = (~alu)+1;
+		
+		int wert = reg.wReg + alu;
+		
+		destiny(currentC, wert);
+		
+		System.out.println("SUBWF");
+	}
+	
+	
 
 	public void CALL(int currentC)
 	{
 		System.out.println("CALL");
-		reg.stack[reg.stackPointer] = reg.pc;
+		reg.stack.push(reg.pc);
 		reg.pc = currentC & 0x7FF;
 	}
-
+	
 	public void GOTO(int currentC)
 	{
 		reg.pc = (currentC & 0x7FF);
@@ -83,38 +134,7 @@ public class CommandList implements Sim
 		System.out.println("MOVF");
 	}
 
-	public void ADDWF(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		int wert = reg.wReg + reg.fReg[currentC];
-		
-		destiny(currentC, wert);
-//		if((currentC >> 7)==0) {
-//			reg.wReg = wert;
-//		}
-//		else {
-//			if(currentC == 0) {
-//				currentC = indirect(currentC);
-//			}
-//			reg.fReg[currentC] = wert;
-//		}
-		System.out.println("ADDWF");
-	}
-
 	
-
-	public void SUBWF(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		int alu = reg.fReg[currentC];
-		alu = (~alu)+1;
-		
-		int wert = reg.wReg + alu;
-		
-		destiny(currentC, wert);
-		
-		System.out.println("SUBWF");
-	}
 
 	public void DECFSZ(int currentC)
 	{
@@ -154,42 +174,38 @@ public class CommandList implements Sim
 	{
 		System.out.println("RLF");
 	}
-
 	public void RRF(int currentC)
 	{
 		System.out.println("RRF");
 	}
-
+	
+	
 	public void BSF(int currentC)
 	{
 		System.out.println("BSF");
 	}
-
 	public void BCF(int currentC)
 	{
 		System.out.println("BCF");
 	}
-
 	public void BTFSC(int currentC)
 	{
 		System.out.println("BTFSC");
 	}
-
 	public void BTFSS(int currentC)
 	{
 		System.out.println("BTFSS");
 	}
-
+	
+	
 	public void SLEEP()
 	{
 		System.out.println("SLEEP");
 	}
-
 	public void CLRF(int currentC)
 	{
 		System.out.println("CLRF");
 	}
-
 	public void CLRW()
 	{
 		System.out.println("CLRW");
@@ -212,7 +228,7 @@ public class CommandList implements Sim
 	}
 	public void RETURN() {
 		System.out.println("RETURN");
-		reg.pc = reg.stack[reg.stackPointer];
+		reg.pc = reg.stack.pop();
 	}
 
 	
