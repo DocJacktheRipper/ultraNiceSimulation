@@ -19,6 +19,7 @@ public class CommandFinder implements Sim
 	public void befehlsaufruf(int i)
 	{
 		first2Bits(i);
+		reg.pc++;
 	}
 
 	/**
@@ -157,8 +158,14 @@ public class CommandFinder implements Sim
 		case 0xB:
 			alleBefehle.DECFSZ(currentC);
 			break;
+		case 0x3:
+			alleBefehle.DECF(currentC);
+			break;
 		case 0xF:
 			alleBefehle.INCFSZ(currentC);
+			break;
+		case 0xA: 
+			alleBefehle.INCF(currentC);
 			break;
 		case 0xD:
 			alleBefehle.RLF(currentC);
@@ -196,7 +203,7 @@ public class CommandFinder implements Sim
 			return;
 		}
 		if( (currentC & 0x8) == 0x8) {
-			System.out.println("RETURN");
+			alleBefehle.RETURN();
 			return;
 		}
 		System.out.println("NOP");

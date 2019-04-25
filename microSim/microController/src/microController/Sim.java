@@ -16,7 +16,7 @@ public interface Sim
 
 	
 	
-	Register register = new Register();
+	Register reg = new Register();
 	
 	CommandFinder decoder = new CommandFinder();
 }

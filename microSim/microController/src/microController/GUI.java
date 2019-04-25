@@ -46,6 +46,8 @@ public class GUI extends Application implements Sim
 
 	String string = null;
 	
+	int zeile = 0;
+	
 	
 
 	@Override
@@ -79,16 +81,16 @@ public class GUI extends Application implements Sim
 						}
 						
 						for(int i = 0; i < lst.getItems().size(); i++) {
-						if (lst.getItems().get(i).substring(0, 1).equals("0")) {
-							lst.requestFocus();
-							lst.getSelectionModel().select(i);
-							lst.scrollTo(i);
-							break;
+							if (lst.getItems().get(i).substring(0, 1).equals("0")) {
+								lst.requestFocus();
+								lst.getSelectionModel().select(i);
+								lst.scrollTo(i);
+								zeile = i;
+								break;
+							}
 						}
-						}
 						
-						
-						
+						leser.werte(AssemblerText.toString());
 
 						
 					} catch (IOException e1) {
@@ -99,22 +101,17 @@ public class GUI extends Application implements Sim
 			}
 		});
 
-		register.pc = 0;
+		reg.pc = 0;
 		run.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
 			
 			public void handle(final ActionEvent e)
 			{
 
-				try {
-					leser.werte(AssemblerText.toString());
-				} catch (IOException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
+
 				for (int i = 0; i < leser.maxBefehle; i++) {
 					decoder.befehlsaufruf(i);
-					wreg.setText("W-Register: " + register.wReg);
+					wreg.setText("W-reg: " + reg.wReg);
 					
 				}
 
@@ -126,23 +123,26 @@ public class GUI extends Application implements Sim
 			
 			public void handle(final ActionEvent e)
 			{
-				
-				try {
-					leser.werte(AssemblerText.toString());
-				} catch (IOException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
-				
-				
-				decoder.befehlsaufruf(register.pc);
-				register.pc++;
-				wreg.setText("W-Register: " + register.wReg);
 
-                
+				
+				
+				decoder.befehlsaufruf(reg.pc);
+				wreg.setText("W-reg: " + reg.wReg);
+
+				for(int i = zeile + 1; i < lst.getItems().size(); i++) {
+				if (!lst.getItems().get(i).substring(0, 1).equals(" ")) {
+					lst.requestFocus();
+					lst.getSelectionModel().select(i);
+					lst.scrollTo(i);
+					zeile = i;
+					break;
+				}
+				}
 			
 		    }
 		});
+		
+		lst.setOnMouseClicked(null);
 		
 		
 
@@ -151,7 +151,7 @@ public class GUI extends Application implements Sim
 		VBox controls = new VBox();
 
 		controls.getChildren().addAll(run, step, wreg);
-		wreg.setText("W-Register");
+		wreg.setText("W-register");
 		unten.getChildren().add(lst);
 		unten.getChildren().add(controls);
 		root.setBottom(unten);
@@ -182,10 +182,9 @@ public class GUI extends Application implements Sim
 	private static void configureFileChooser(final FileChooser fileChooser)
 	{
 		fileChooser.setTitle("View Pictures");
-		new File(System.setProperty("assemblerProgramme",
-				"./microSim/assemblerProgramme"));
+
 		fileChooser.setInitialDirectory(
-				new File(System.getProperty("assemblerProgramme")));
+				new File(System.getProperty("user.home")));
 
 	}
 

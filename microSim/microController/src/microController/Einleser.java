@@ -39,15 +39,16 @@ public class Einleser implements Sim
 			if (line.substring(0, 1).equals("0")) {
 
 				String befehl = line.substring(5, 9);
+				
 				programmBefehle[maxBefehle] = Integer.parseInt(befehl, 16);
 
 				// System.out.println(line);
-				System.out.println(programmBefehle[maxBefehle]);
-				maxBefehle++;;
+//				System.out.println(programmBefehle[maxBefehle]);
+				maxBefehle++;
 			}
 		}
 		System.out.println("Länge: " + programmBefehle.length);
-
+		System.out.println(maxBefehle);
 		buffer.close();
 
 	}
