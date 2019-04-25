@@ -10,5 +10,5 @@ public class Register{
 	
 	public static int[] fReg = new int[256];
 	
-	
+	public int pc;
 }

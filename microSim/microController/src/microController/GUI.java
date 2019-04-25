@@ -99,6 +99,7 @@ public class GUI extends Application implements Sim
 			}
 		});
 
+		register.pc = 0;
 		run.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
 			
@@ -119,6 +120,31 @@ public class GUI extends Application implements Sim
 
 			}
 		});
+		
+		step.setOnAction(new EventHandler<ActionEvent>() {
+			@Override
+			
+			public void handle(final ActionEvent e)
+			{
+				
+				try {
+					leser.werte(AssemblerText.toString());
+				} catch (IOException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
+				
+				
+				decoder.befehlsaufruf(register.pc);
+				register.pc++;
+				wreg.setText("W-Register: " + register.wReg);
+
+                
+			
+		    }
+		});
+		
+		
 
 		BorderPane root = new BorderPane();
 		HBox unten = new HBox();
@@ -144,8 +170,8 @@ public class GUI extends Application implements Sim
 		step.setText("Step");
 
 		HBox.setMargin(lst, new Insets(10, 10, 10, 10));
-		VBox.setMargin(run, new Insets(1, 1, 1, 100));
-		VBox.setMargin(step, new Insets(10, 1, 1, 100));
+		VBox.setMargin(run, new Insets(1, 1, 1, 10));
+		VBox.setMargin(step, new Insets(10, 1, 1, 10));
 
 		primaryStage.setTitle("PIC 16F84");
 		primaryStage.setScene(new Scene(root, 1400, 900));
