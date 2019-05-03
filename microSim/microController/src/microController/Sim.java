@@ -8,13 +8,6 @@ public interface Sim
 	
 	
 	
-
-	
-	
-
-	
-
-	
 	
 	Register reg = new Register();
 	

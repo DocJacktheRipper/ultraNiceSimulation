@@ -25,35 +25,26 @@ public class GUI extends Application implements Sim
 {
 
 	FileChooser choosing = new FileChooser();
-
 	ListView<String> lst = new ListView<String>();
 
 	Button run = new Button();
-
 	Button step = new Button();
-
 	Button filebutton = new Button();
 	
 	Label wreg = new Label();
-
 	Desktop desktop = Desktop.getDesktop();
 
 	File AssemblerText;
-
 	BufferedReader buffer = null;
-
 	Einleser leser = new Einleser();
-
 	String string = null;
 	
 	int zeile = 0;
-	
-	
 
 	@Override
 	public void start(Stage primaryStage) throws IOException
 	{
-
+		// Choose a file
 		filebutton.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
 			public void handle(final ActionEvent e)
@@ -68,16 +59,12 @@ public class GUI extends Application implements Sim
 						// TODO Auto-generated catch block
 						e2.printStackTrace();
 					}
+					
+					// Add line-content to List of Strings
 					try {
-						
 						String line;
 						while ((line = buffer.readLine()) != null) {
-							
-							lst.getItems().add(line);
-
-							
-							
-						
+							lst.getItems().add(line);		
 						}
 						
 						for(int i = 0; i < lst.getItems().size(); i++) {
@@ -89,63 +76,50 @@ public class GUI extends Application implements Sim
 								break;
 							}
 						}
-						
-						leser.werte(AssemblerText.toString());
-
-						
+						// Actually saves program code to array
+						leser.werte(AssemblerText.toString());	
 					} catch (IOException e1) {
-						// TODO Auto-generated catch block
 						e1.printStackTrace();
 					}
 				}
 			}
 		});
 
+		// starts program and runs code until stopped(?)
 		reg.pc = 0;
 		run.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
-			
 			public void handle(final ActionEvent e)
 			{
-
-
 				for (int i = 0; i < leser.maxBefehle; i++) {
 					decoder.befehlsaufruf(i);
 					wreg.setText("W-reg: " + reg.wReg);
-					
 				}
-
 			}
 		});
 		
+		// Executes one command
 		step.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
-			
 			public void handle(final ActionEvent e)
 			{
-
-				
-				
 				decoder.befehlsaufruf(reg.pc);
 				wreg.setText("W-reg: " + reg.wReg);
 
 				for(int i = zeile + 1; i < lst.getItems().size(); i++) {
-				if (!lst.getItems().get(i).substring(0, 1).equals(" ")) {
-					lst.requestFocus();
-					lst.getSelectionModel().select(i);
-					lst.scrollTo(i);
-					zeile = i;
-					break;
+					if (!lst.getItems().get(i).substring(0, 1).equals(" ")) {
+						lst.requestFocus();
+						lst.getSelectionModel().select(i);
+						lst.scrollTo(i);
+						zeile = i;
+						break;
+					}
 				}
-				}
-			
 		    }
 		});
 		
 		lst.setOnMouseClicked(null);
 		
-		
-
 		BorderPane root = new BorderPane();
 		HBox unten = new HBox();
 		VBox controls = new VBox();
@@ -181,11 +155,22 @@ public class GUI extends Application implements Sim
 
 	private static void configureFileChooser(final FileChooser fileChooser)
 	{
-		fileChooser.setTitle("View Pictures");
-
-		fileChooser.setInitialDirectory(
-				new File(System.getProperty("user.home")));
-
+		// Set title for FileChooser
+	    fileChooser.setTitle("Assembler Programm");
+	 
+		// Get relative Directory
+	    String path = System.getProperty("user.dir");
+	    //      path = path.substring(0, path.lastIndexOf('\\'));
+	    path += "\\microSim\\assemblerProgramme";
+		
+		System.out.println("Current Directory: " + path);
+	      
+	    fileChooser.setInitialDirectory(new File(path));
+	 
+	      // Add Extension Filters
+	    fileChooser.getExtensionFilters().addAll(//
+	              new FileChooser.ExtensionFilter("Assembler", "*.LST"), //
+	              new FileChooser.ExtensionFilter("Text", "*.txt") );
 	}
 
 	public static void main(String[] args)

@@ -1,4 +1,4 @@
-package microController;
+ package microController;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -6,15 +6,10 @@ import java.io.IOException;
 
 public class Einleser implements Sim
 {
-
 	public int maxBefehle = 0;
 
-	public Einleser()
-	{
-
+	public Einleser() {
 	}
-
-
 
 	public void komplett() throws IOException
 	{
@@ -37,14 +32,21 @@ public class Einleser implements Sim
 		
 		while ((line = buffer.readLine()) != null) {
 			if (line.substring(0, 1).equals("0")) {
+				maxBefehle++;
+			}
+		}
+		
+		int i=0;
+		while ((line = buffer.readLine()) != null) {
+			if (line.substring(0, 1).equals("0")) {
 
 				String befehl = line.substring(5, 9);
 				
-				programmBefehle[maxBefehle] = Integer.parseInt(befehl, 16);
+				programmBefehle[i] = Integer.parseInt(befehl, 16);
 
 				// System.out.println(line);
 //				System.out.println(programmBefehle[maxBefehle]);
-				maxBefehle++;
+				i++;
 			}
 		}
 		System.out.println("Länge: " + programmBefehle.length);
@@ -52,34 +54,4 @@ public class Einleser implements Sim
 		buffer.close();
 
 	}
-
-	// public void lesen() throws IOException {
-	// String filePath =
-	// "C:/Users/Benjamin/Desktop/GIT/MeinGit/microSim/assemblerProgramme/TPicSim1.LST";
-	// File file = new File(filePath);
-	//
-	//
-	// FileInputStream inputStream = new FileInputStream(file);
-	// InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
-	// BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
-	// StringBuilder stringBuilder = new StringBuilder();
-	//
-	//
-	// stringBuilder.append(bufferedReader.readLine());
-	// while(bufferedReader.ready())
-	// {
-	//
-	//
-	// stringBuilder.append("\r\n");
-	//
-	// stringBuilder.append(bufferedReader.readLine());
-	//
-	//
-	//
-	// }
-	// Print the content of the file on the screen
-	// System.out.println(stringBuilder.toString());
-	// String zeilenText = stringBuilder.toString();
-	// }
-	// }
 }
