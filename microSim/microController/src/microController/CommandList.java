@@ -147,7 +147,7 @@ public class CommandList implements Sim
 	} //TODO
 	public void DECF(int currentC) {
 		System.out.println("DECF");
-		int wert = reg.fReg[currentC]--;
+		int wert = reg.fReg[currentC]-1;
 		destiny(currentC, wert);
 	}
 
