@@ -12,6 +12,11 @@ public class Register{
 	
 	public int[] fReg = new int[256];
 	
+	
+	
+	
+	
+	
 	public int pc;
 	
 }

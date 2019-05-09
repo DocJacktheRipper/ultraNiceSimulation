@@ -6,7 +6,14 @@ public class CommandList implements Sim
 	{
 
 	}
-
+	
+	// Interne Methoden zum Überprüfen
+	private int getBank(int direction) {
+		if ((reg.fReg[3] & 0x20) == 0) {
+			return (direction & 0x7F); //Bank0
+		}
+		return (direction | 0x80); // Bank 1
+	}
 	private int indirect(int currentC) {
 		return reg.fReg[4];
 	}
@@ -23,47 +30,74 @@ public class CommandList implements Sim
 		}
 	}
 	private void setZ() {
-		reg.fReg[0x03] = reg.fReg[0x03] | 0b100;
+		reg.fReg[3] = reg.fReg[3] | 0b100;
+	}
+	/**
+	 *  Set Carry-Flag to 0 or 1, depending on parameter
+	 * @param bit true = 1, false = 0
+	 */
+	private void setC(boolean bit) {
+		if(bit) {
+			reg.fReg[3] = reg.fReg[3] | 0b1; // Setze Carry-Flag auf 1
+		}else {
+			reg.fReg[3] = reg.fReg[3] & 0xFFFE; // Setze Carry-Flag auf 0
+		}
+	}
+	private int addiere(int summand, int wert) {
+		wert = summand + wert;
+		if (wert > 255) {
+			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
+			setC(true);
+			//wert = wert - 0xFF;
+			wert = wert & 0xFF;
+		} else {
+			setC(false);
+		}
+		if(wert == 0) {
+			setZ();
+		}
+		return wert;
 	}
 
 	
+	// File-Register Operations
 	public void MOVWF(int currentC) {
+		currentC = currentC & 0xFF;
+		reg.fReg[getBank(currentC)] = reg.wReg;
 		System.out.println("MOVWF");
 	}
-	
-	
-
 	public void MOVLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
 		reg.wReg = currentC;
 		System.out.println("MOVLW " + reg.wReg);
 	}
-
+	
 	public void ADDLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
+		int wert = reg.wReg;
 		
-		int wert = reg.wReg + currentC;
-		if (reg.wReg > 255) {
-			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
-			reg.fReg[0x03] = reg.fReg[0x03] | 0b1;
-			wert = wert - 0xFF;
-		}
-		if(wert == 0) {
-			setZ();
-		}
+		wert = addiere(currentC, wert);
+		
 		reg.wReg = wert;
 		System.out.println("ADDLW " + reg.wReg);
 	}
-
 	public void SUBLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
-		currentC = ~ currentC;
-		currentC++;
 		
-		ADDLW(currentC);
+		int wert = reg.wReg;
+		wert = ~ wert;
+		wert = wert & 0xFF;
+		
+		wert = addiere(currentC, wert);
+		
+		if((wert+1) > 255)
+			setC(false);
+		//TODO: Herausfinden wieso das nicht geht
+		wert++;
+		reg.wReg = wert;
 		System.out.println("SUBLW" + reg.wReg);
 	}
 	public void ADDWF(int currentC)
@@ -73,9 +107,9 @@ public class CommandList implements Sim
 		
 		if (reg.wReg > 255) {
 			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
-			reg.fReg[0x03] = reg.fReg[0x03] | 0b1;
+			setC(true);
 			wert = wert - 0xFF;
-		}
+		} 
 		if(wert == 0) {
 			setZ();
 		}
@@ -92,7 +126,6 @@ public class CommandList implements Sim
 //		}
 		System.out.println("ADDWF");
 	}
-
 	public void SUBWF(int currentC)
 	{
 		currentC = currentC & 0xFF;
@@ -138,6 +171,7 @@ public class CommandList implements Sim
 
 	public void DECFSZ(int currentC)
 	{
+		currentC = currentC & 0xFF;
 		System.out.println("DECFSZ");
 		int wert = reg.fReg[currentC];
 		if(wert != 0) {
@@ -146,6 +180,7 @@ public class CommandList implements Sim
 		}
 	} //TODO
 	public void DECF(int currentC) {
+		currentC = currentC & 0xFF;
 		System.out.println("DECF");
 		int wert = reg.fReg[currentC]-1;
 		destiny(currentC, wert);
@@ -153,6 +188,7 @@ public class CommandList implements Sim
 
 	public void INCFSZ(int currentC)
 	{
+		currentC = currentC & 0xFF;
 		System.out.println("INCFSZ");
 		int wert = reg.fReg[currentC];
 		if(wert != 0) {
@@ -163,6 +199,7 @@ public class CommandList implements Sim
 	}
 	//TODO
 	public void INCF(int currentC) {
+		currentC = currentC & 0xFF;
 		System.out.println("DECFSZ");
 		int wert = reg.fReg[currentC];
 		wert++;
@@ -204,27 +241,38 @@ public class CommandList implements Sim
 	}
 	public void CLRF(int currentC)
 	{
+		currentC = currentC & 0xFF;
+		reg.fReg[currentC] = 0;
 		System.out.println("CLRF");
 	}
 	public void CLRW()
 	{
+		reg.wReg = 0;
 		System.out.println("CLRW");
 	}
 
 	
 	public void IORLW(int currentC) {
+		currentC = currentC & 0xFF;
+		reg.wReg = reg.wReg | currentC;
 		System.out.println("IORLW");
 	}
 	public void XORLW(int currentC) {
+		currentC = currentC & 0xFF;
+		reg.wReg = reg.wReg ^ currentC;
 		System.out.println("XORLW");
 	}
 	public void ANDLW(int currentC) {
+		currentC = currentC & 0xFF;
+		reg.wReg = reg.wReg & currentC;
 		System.out.println("ANDLW");
 	}
 	
 
 	public void RETLW(int currentC) {
 		System.out.println("RETLW");
+		MOVLW(currentC);
+		reg.pc = reg.stack.pop();
 	}
 	public void RETURN() {
 		System.out.println("RETURN");

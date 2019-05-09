@@ -12,13 +12,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -36,34 +34,40 @@ public class GUI extends Application implements Sim
 	TableView<LstLine> lst = new TableView<LstLine>();
 
 	Button run = new Button();
-
 	Button step = new Button();
-	
 	Button reset = new Button();
-
 	Button filebutton = new Button();
 	
-	Label wreg = new Label();
+	Label wreg = new Label("W-reg: ");
 
 	Desktop desktop = Desktop.getDesktop();
 
 	File AssemblerText;
-
 	BufferedReader buffer = null;
 
 	Einleser leser = new Einleser();
 
 	String string = null;
-	
 	int zeile = 0;
-	
+	Label carry = new Label("Carry: ");
     
     TableColumn<LstLine, RadioButton> breakpoints = new TableColumn<>("BP");
-
     TableColumn<LstLine, String> lines = new TableColumn<LstLine, String>("LST");
 
    
 	
+	private void refreshReg() {
+		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
+		char carryBit;
+		int car = reg.fReg[3] & 0b1; 
+		if (car == 1) 
+			carryBit = '1';
+		else 
+			carryBit = '0';
+		carry.setText("Carry:	" +  carryBit);
+	}
+	
+//----------------------------------Action---------------------------------------//
 	
 
 	@Override
@@ -72,12 +76,12 @@ public class GUI extends Application implements Sim
 	    ObservableList<LstLine> data = FXCollections.observableArrayList(
 	           		            
 	    );
-		
-
+    
 		filebutton.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
 			public void handle(final ActionEvent e)
 			{
+				lst.getItems().clear();
 				configureFileChooser(choosing);
 				AssemblerText = choosing.showOpenDialog(primaryStage);
 				if (AssemblerText != null) {
@@ -99,16 +103,7 @@ public class GUI extends Application implements Sim
 					        lst.getSelectionModel().select(nextIndex);
 
 						}
-						
-//						for(int i = 0; i < lst.getItems().size(); i++) {
-//							if (((String) lst.getItems().get(i)).substring(0, 1).equals("0")) {
-//								lst.requestFocus();
-//								lst.getSelectionModel().select(i);
-//								lst.scrollTo(i);
-//								zeile = i;
-//								break;
-//							}
-//						}
+
 						for(int j = 0; j < lst.getItems().size(); j++) {
 						if(lines.getCellData(j).substring(0, 1).equals("0")) {
 							lst.requestFocus();
@@ -137,14 +132,11 @@ public class GUI extends Application implements Sim
 			
 			public void handle(final ActionEvent e)
 			{
-
-
 				for (int i = 0; i < leser.maxBefehle; i++) {
 					decoder.befehlsaufruf(i);
-					wreg.setText("W-reg: " + reg.wReg);
-					
+                                    
 				}
-
+				refreshReg();  
 			}
 		});
 		
@@ -153,33 +145,10 @@ public class GUI extends Application implements Sim
 			
 			public void handle(final ActionEvent e)
 			{
-
-				
-				
 				decoder.befehlsaufruf(reg.pc);
-				wreg.setText("W-reg: " + reg.wReg);
-
-//				for(int i = zeile + 1; i < lst.getItems().size(); i++) {
-//				if (!((String) lst.getItems().get(i)).substring(0, 1).equals(" ")) {
-//					lst.requestFocus();
-//					lst.getSelectionModel().select(i);
-//					lst.scrollTo(i);
-//					zeile = i;
-//					break;
-//				}
-//				}
-				
-//				for(int j = zeile + 1; j < lst.getItems().size(); j++) {
-//				if(!lines.getCellData(j).substring(0, 1).equals(" ")) {
-				
-					lst.requestFocus();
-					lst.getSelectionModel().select(zeilen[reg.pc]);
-					//lst.scrollTo(reg.pc);
-//					zeile = j;
-//					break;
-//				}
-//				}
-			
+				refreshReg();
+				lst.requestFocus();
+				lst.getSelectionModel().select(zeilen[reg.pc]);
 		    }
 		});
 		
@@ -191,6 +160,7 @@ public class GUI extends Application implements Sim
 			    reg.pc = 0;
 			    reg.wReg = 0;
 			    leser.maxBefehle = 0;
+			    refreshReg();
 			    
 				lst.requestFocus();
 				lst.getSelectionModel().select(zeilen[0]);
@@ -199,16 +169,22 @@ public class GUI extends Application implements Sim
 		
 		lst.setOnMouseClicked(null);
 		
-		
+//-----------------------------Bauen-------------------------------------//		
 
 		BorderPane root = new BorderPane();
 		HBox unten = new HBox();
 		VBox controls = new VBox();
+		VBox register = new VBox();
+        VBox conandreg = new VBox();
+		
+		
+		controls.getChildren().addAll(run, step, reset);
+		register.getChildren().addAll(wreg, carry);
+		conandreg.getChildren().addAll(controls, register);
 
-		controls.getChildren().addAll(run, step, reset, wreg);
-		wreg.setText("W-register");
-		unten.getChildren().add(lst);
-		unten.getChildren().add(controls);
+		
+        unten.getChildren().add(lst);
+		unten.getChildren().add(conandreg);
 		root.setBottom(unten);
 		root.setTop(filebutton);
 
