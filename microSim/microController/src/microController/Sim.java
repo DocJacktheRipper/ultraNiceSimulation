@@ -2,6 +2,10 @@ package microController;
 
 public interface Sim
 {
+	/** Befehlsspeicher - sprich Speicher für Programmbefehle. 
+	 * Sollte möglicherweise als Stack umgesetzt werden(?)
+	 * Zeiger = pc
+	 */
 	public static int[] programmBefehle = new int[1024];
 	
 	public static int[] datenSpeicher = new int[128];
@@ -14,7 +18,7 @@ public interface Sim
 
 	
 
-	
+	Watchdog watchdog = new Watchdog();
 	
 	Register reg = new Register();
 	

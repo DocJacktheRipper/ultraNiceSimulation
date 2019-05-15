@@ -2,62 +2,20 @@ package microController;
 
 public class CommandList implements Sim
 {
+	Operations acc;
 	public CommandList()
 	{
-
+		acc = new Operations();
 	}
 	
-	// Interne Methoden zum Überprüfen
+	// Interne Methoden zum Überprüfen und setzen
 	private int getBank(int direction) {
 		if ((reg.fReg[3] & 0x20) == 0) {
 			return (direction & 0x7F); //Bank0
 		}
 		return (direction | 0x80); // Bank 1
 	}
-	private int indirect(int currentC) {
-		return reg.fReg[4];
-	}
-	private void destiny(int currentC, int wert) {
-		currentC = currentC & 0xFF;
-		if((currentC >> 7)==0) {
-			reg.wReg = wert;
-		}
-		else {
-			if(currentC == 0) {
-				currentC = indirect(currentC);
-			}
-			reg.fReg[currentC] = wert;
-		}
-	}
-	private void setZ() {
-		reg.fReg[3] = reg.fReg[3] | 0b100;
-	}
-	/**
-	 *  Set Carry-Flag to 0 or 1, depending on parameter
-	 * @param bit true = 1, false = 0
-	 */
-	private void setC(boolean bit) {
-		if(bit) {
-			reg.fReg[3] = reg.fReg[3] | 0b1; // Setze Carry-Flag auf 1
-		}else {
-			reg.fReg[3] = reg.fReg[3] & 0xFFFE; // Setze Carry-Flag auf 0
-		}
-	}
-	private int addiere(int summand, int wert) {
-		wert = summand + wert;
-		if (wert > 255) {
-			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
-			setC(true);
-			//wert = wert - 0xFF;
-			wert = wert & 0xFF;
-		} else {
-			setC(false);
-		}
-		if(wert == 0) {
-			setZ();
-		}
-		return wert;
-	}
+	
 
 	
 	// File-Register Operations
@@ -78,11 +36,12 @@ public class CommandList implements Sim
 		currentC = currentC & 0xFF;
 		int wert = reg.wReg;
 		
-		wert = addiere(currentC, wert);
+		wert = acc.addiere(currentC, wert);
 		
 		reg.wReg = wert;
 		System.out.println("ADDLW " + reg.wReg);
 	}
+	/** Subtract W from Value currentC and save in W**/
 	public void SUBLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
@@ -91,51 +50,43 @@ public class CommandList implements Sim
 		wert = ~ wert;
 		wert = wert & 0xFF;
 		
-		wert = addiere(currentC, wert);
+		wert = acc.addiere(currentC, wert);
 		
-		if((wert+1) > 255)
-			setC(false);
-		//TODO: Herausfinden wieso das nicht geht
 		wert++;
-		reg.wReg = wert;
+		if( wert > 255)
+			acc.setC(false);
+		reg.wReg = wert & 0xFF;
 		System.out.println("SUBLW" + reg.wReg);
 	}
+	
 	public void ADDWF(int currentC)
 	{
 		currentC = currentC & 0xFF;
-		int wert = reg.wReg + reg.fReg[currentC];
 		
-		if (reg.wReg > 255) {
-			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
-			setC(true);
-			wert = wert - 0xFF;
-		} 
-		if(wert == 0) {
-			setZ();
-		}
+		int wert = acc.addiere(reg.wReg, reg.fReg[currentC]);
 		
-		destiny(currentC, wert);
-//		if((currentC >> 7)==0) {
-//			reg.wReg = wert;
-//		}
-//		else {
-//			if(currentC == 0) {
-//				currentC = indirect(currentC);
-//			}
-//			reg.fReg[currentC] = wert;
-//		}
+		currentC = getBank(currentC);
+		acc.destinySave(currentC, wert);
+
 		System.out.println("ADDWF");
 	}
+	/** subtract W register from value of f-reg**/
 	public void SUBWF(int currentC)
 	{
 		currentC = currentC & 0xFF;
-		int alu = reg.fReg[currentC];
-		alu = (~alu)+1;
+		int f = getBank(currentC);
+				
+		// 1. Inversion of W
+		int wert = ~ reg.wReg;
 		
-		int wert = reg.wReg + alu;
+		wert = acc.addiere(wert, reg.fReg[f]);
 		
-		destiny(currentC, wert);
+		wert++;
+		if(wert > 255)
+			acc.setC(false);
 		
+		// Save Value
+		acc.destinySave(currentC, wert);
 		System.out.println("SUBWF");
 	}
 	
@@ -172,38 +123,45 @@ public class CommandList implements Sim
 	public void DECFSZ(int currentC)
 	{
 		currentC = currentC & 0xFF;
-		System.out.println("DECFSZ");
+		
 		int wert = reg.fReg[currentC];
-		if(wert != 0) {
-			wert--;
-			destiny(currentC, wert);
-		}
-	} //TODO
+		wert = acc.decrement(wert);
+		acc.destinySave(currentC, wert);
+		if(wert == 0) 
+			reg.pc++;
+		
+		System.out.println("DECFSZ");
+	} 
 	public void DECF(int currentC) {
 		currentC = currentC & 0xFF;
+		
+		int wert = reg.fReg[currentC];
+		wert = acc.decrement(wert);
+		acc.destinySave(currentC, wert);
+		
 		System.out.println("DECF");
-		int wert = reg.fReg[currentC]-1;
-		destiny(currentC, wert);
 	}
 
 	public void INCFSZ(int currentC)
 	{
 		currentC = currentC & 0xFF;
-		System.out.println("INCFSZ");
+		
 		int wert = reg.fReg[currentC];
-		if(wert != 0) {
-			wert++;
-			destiny(currentC, wert);
-		} else
+		wert = acc.increment(wert);
+		acc.destinySave(currentC, wert);
+		if(wert == 0) 
 			reg.pc++;
+		
+		System.out.println("INCFSZ");
 	}
-	//TODO
 	public void INCF(int currentC) {
 		currentC = currentC & 0xFF;
+		
 		System.out.println("DECFSZ");
 		int wert = reg.fReg[currentC];
-		wert++;
-		destiny(currentC, wert);
+		wert = acc.increment(wert);
+		
+		acc.destinySave(currentC, wert);
 		
 	}
 

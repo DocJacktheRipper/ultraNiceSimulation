@@ -53,8 +53,6 @@ public class GUI extends Application implements Sim
     
     TableColumn<LstLine, RadioButton> breakpoints = new TableColumn<>("BP");
     TableColumn<LstLine, String> lines = new TableColumn<LstLine, String>("LST");
-
-   
 	
 	private void refreshReg() {
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
@@ -73,6 +71,8 @@ public class GUI extends Application implements Sim
 	@Override
 	public void start(Stage primaryStage) throws IOException
 	{
+		reg.pc = 0;
+		
 	    ObservableList<LstLine> data = FXCollections.observableArrayList(
 	           		            
 	    );
@@ -89,14 +89,12 @@ public class GUI extends Application implements Sim
 					try {
 						buffer = new BufferedReader(new FileReader(AssemblerText));
 					} catch (FileNotFoundException e2) {
-						// TODO Auto-generated catch block
 						e2.printStackTrace();
 					}
 					try {
-						
 						String line;
-						while ((line = buffer.readLine()) != null) {
-
+						while ((line = buffer.readLine()) != null) 
+						{
 							//lst.getItems().add(line);
 							int nextIndex = lst.getSelectionModel().getSelectedIndex() + 1;
 					        lst.getItems().add(nextIndex, new LstLine(line, new RadioButton()));
@@ -104,45 +102,40 @@ public class GUI extends Application implements Sim
 
 						}
 
-						for(int j = 0; j < lst.getItems().size(); j++) {
-						if(lines.getCellData(j).substring(0, 1).equals("0")) {
-							lst.requestFocus();
-							lst.getSelectionModel().select(j);
-							lst.scrollTo(j);
-							zeile = j;
-							break;
+						for(int j = 0; j < lst.getItems().size(); j++) 
+						{
+							if(lines.getCellData(j).substring(0, 1).equals("0")) {
+								lst.requestFocus();
+								lst.getSelectionModel().select(j);
+								lst.scrollTo(j);
+								zeile = j;
+								break;
+							}
 						}
-						}
-						
-						
 						leser.werte(AssemblerText.toString());
-
 						
 					} catch (IOException e1) {
-						// TODO Auto-generated catch block
 						e1.printStackTrace();
+						System.out.println("Datei konnte nicht verarbeitet werden.");
 					}
 				}
 			}
 		});
 
-		reg.pc = 0;
 		run.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
 			
 			public void handle(final ActionEvent e)
 			{
 				for (int i = 0; i < leser.maxBefehle; i++) {
-					decoder.befehlsaufruf(i);
-                                    
+					decoder.befehlsaufruf(i);                   
 				}
 				refreshReg();  
 			}
 		});
 		
 		step.setOnAction(new EventHandler<ActionEvent>() {
-			@Override
-			
+			@Override 
 			public void handle(final ActionEvent e)
 			{
 				decoder.befehlsaufruf(reg.pc);
@@ -154,7 +147,6 @@ public class GUI extends Application implements Sim
 		
 		reset.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
-			
 			public void handle(final ActionEvent e)
 			{
 			    reg.pc = 0;
@@ -191,8 +183,6 @@ public class GUI extends Application implements Sim
 		lst.getColumns().addAll(breakpoints, lines);
 		breakpoints.setMaxWidth(500);
 		
-		
-
 		
         breakpoints.setCellValueFactory(new PropertyValueFactory<>("Check"));
         lines.setCellValueFactory(new PropertyValueFactory<>("Line"));
@@ -251,7 +241,6 @@ public class GUI extends Application implements Sim
 
 	public static void main(String[] args)
 	{
-		
 		launch(args);
 	}
 }

@@ -1,8 +1,6 @@
 package microController;
 
-import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.control.RadioButton;
-
 
 
 public class LstLine{

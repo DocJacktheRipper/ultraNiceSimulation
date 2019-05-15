@@ -15,7 +15,7 @@ public class ArrayStack {
 		pointer++;
 		if (pointer >= maxSize) {
 			pointer = 0;
-			System.out.println("Warnung: \nErster eintrag im Stack wird überschrieben");
+			System.out.println("Warnung: \nErster Eintrag im Stack wird überschrieben");
 		}
 		elements[pointer] = s;
 	}
