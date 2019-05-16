@@ -24,40 +24,44 @@ class Operations implements Sim{
 		else {
 			if(currentC == 0) {
 				currentC = indirect();
+			} else {
+				currentC = (reg.status.getRP0()<<7) | currentC;
 			}
 			reg.fReg[currentC] = wert;
 		}
 	}
-	/** Set bit 2 (z) of Status-Register to 1**/
-	void setZ() {
+	int getValue(int currentC) {
 		watchdog.count();
-		reg.fReg[3] = reg.fReg[3] | 0b100;
-	}
-	/**
-	 *  Set Carry-Flag to 0 or 1, depending on parameter
-	 * @param bit true = 1, false = 0
-	 */
-	void setC(boolean bit) {
-		watchdog.count();
-		if(bit) {
-			reg.fReg[3] = reg.fReg[3] | 0b1; // Setze Carry-Flag auf 1
-		}else {
-			reg.fReg[3] = reg.fReg[3] & 0xFFFE; // Setze Carry-Flag auf 0
+		currentC = currentC & 0xFF;
+		if((currentC >> 7)==0) {
+			return reg.wReg;
+		}
+		else {
+			if(currentC == 0) {
+				currentC = indirect();
+			} else {
+				currentC = (reg.status.getRP0()<<7) | currentC;
+			}
+			return reg.fReg[currentC];
 		}
 	}
+	
+	
+	
+	
 	int addiere(int summand, int wert) {
 		watchdog.count();
 		wert = summand + wert;
 		if (wert > 255) {
 			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
-			setC(true);
+			reg.status.setC(true);
 			//wert = wert - 0xFF;
 			wert = wert & 0xFF;
 		} else {
-			setC(false);
+			reg.status.setC(false);
 		}
 		if(wert == 0) {
-			setZ();
+			reg.status.setZ();
 		}
 		return wert;
 	}

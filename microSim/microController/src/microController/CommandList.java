@@ -54,7 +54,7 @@ public class CommandList implements Sim
 		
 		wert++;
 		if( wert > 255)
-			acc.setC(false);
+			reg.status.setC(false);
 		reg.wReg = wert & 0xFF;
 		System.out.println("SUBLW" + reg.wReg);
 	}
@@ -83,7 +83,7 @@ public class CommandList implements Sim
 		
 		wert++;
 		if(wert > 255)
-			acc.setC(false);
+			reg.status.setC(false);
 		
 		// Save Value
 		acc.destinySave(currentC, wert);
@@ -167,10 +167,26 @@ public class CommandList implements Sim
 
 	public void RLF(int currentC)
 	{
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.getValue(currentC);
+		wert = (wert << 1) | reg.status.getC();
+		reg.status.setC(wert >> 8);
+		acc.destinySave(currentC, wert);
+		
 		System.out.println("RLF");
 	}
 	public void RRF(int currentC)
 	{
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.getValue(currentC);
+		int c = reg.status.getC();
+		reg.status.setC(wert & 0b1);
+		wert = (wert >> 1 ) | (c << 7);
+		
+		acc.destinySave(currentC, wert);
+		
 		System.out.println("RRF");
 	}
 	

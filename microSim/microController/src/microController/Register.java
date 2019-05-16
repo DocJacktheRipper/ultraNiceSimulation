@@ -12,7 +12,7 @@ public class Register{
 	
 	public int[] fReg = new int[256];
 	
-	
+	StatusRegister status = new StatusRegister();
 	
 	
 	

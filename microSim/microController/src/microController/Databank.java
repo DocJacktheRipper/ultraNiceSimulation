@@ -29,7 +29,7 @@ public class Databank implements Sim
 	}
 	
 	int getBank() {
-		return (reg.fReg[3] & 0b100)>>2;
+		return (reg.fReg[3] & 0x10)>>5;
 	}
 	
 	/** If direction is 0, get back direction saved by indirect.**/
