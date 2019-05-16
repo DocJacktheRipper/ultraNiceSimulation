@@ -32,6 +32,7 @@ public class GUI extends Application implements Sim
 	FileChooser choosing = new FileChooser();
 
 	TableView<LstLine> lst = new TableView<LstLine>();
+	TableView<FRegister> regtable = new TableView<FRegister>();
 
 	Button run = new Button();
 	Button step = new Button();
@@ -53,6 +54,12 @@ public class GUI extends Application implements Sim
     
     TableColumn<LstLine, RadioButton> breakpoints = new TableColumn<>("BP");
     TableColumn<LstLine, String> lines = new TableColumn<LstLine, String>("LST");
+    
+    TableColumn<FRegister, Integer> adr0 = new TableColumn<>("BANK0");
+    TableColumn<FRegister, Integer> gpr0 = new TableColumn<>("GPR");
+    TableColumn<FRegister, Integer> adr1 = new TableColumn<>("BANK1");
+    TableColumn<FRegister, Integer> gpr1 = new TableColumn<>("GPR");
+    
 	
 	private void refreshReg() {
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
@@ -111,6 +118,10 @@ public class GUI extends Application implements Sim
 								zeile = j;
 								break;
 							}
+						}
+						
+						for(int j=0; j<67; j++) {
+							regtable.getItems().add(new FRegister(0,0,0,0));
 						}
 						leser.werte(AssemblerText.toString());
 						
@@ -179,9 +190,13 @@ public class GUI extends Application implements Sim
 		
         unten.getChildren().add(lst);
 		unten.getChildren().add(conandreg);
+		unten.getChildren().add(regtable);
 		root.setBottom(unten);
 		root.setTop(filebutton);
+		
 
+
+		regtable.getColumns().addAll(adr0, gpr0, adr1, gpr1);
 		lst.getColumns().addAll(breakpoints, lines);
 		breakpoints.setMaxWidth(500);
 		
@@ -189,6 +204,13 @@ public class GUI extends Application implements Sim
         breakpoints.setCellValueFactory(new PropertyValueFactory<>("Check"));
         lines.setCellValueFactory(new PropertyValueFactory<>("Line"));
         lst.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        
+        adr0.setCellValueFactory(new PropertyValueFactory<>("Adr1"));
+        gpr0.setCellValueFactory(new PropertyValueFactory<>("Wert1"));
+        adr1.setCellValueFactory(new PropertyValueFactory<>("Adr2"));
+        gpr1.setCellValueFactory(new PropertyValueFactory<>("Wert2"));
+        regtable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
 
 	    lst.setItems(data);
         
