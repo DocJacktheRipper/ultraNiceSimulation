@@ -127,13 +127,7 @@ public class GUI extends Application implements Sim
 			
 			public void handle(final ActionEvent e)
 			{
-//				for (int i = 0; i < leser.maxBefehle; i++) {
-//					decoder.befehlsaufruf(i);       
-//				}
-//				refreshReg();
-				RadioButton point = breakpoints.getCellData(zeilen[reg.pc]);
-				
-				while (true) {
+				while (!breakpoints.getCellData(zeilen[reg.pc]).isSelected()) {
 					decoder.befehlsaufruf(reg.pc);
 					refreshReg();
 					lst.requestFocus();
