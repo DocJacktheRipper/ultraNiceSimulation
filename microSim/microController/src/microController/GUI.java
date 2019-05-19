@@ -8,6 +8,7 @@ import java.io.FileReader;
 import java.io.IOException;
 
 import javafx.application.Application;
+import javafx.beans.Observable;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -18,8 +19,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -33,6 +36,7 @@ public class GUI extends Application implements Sim
 
 	TableView<LstLine> lst = new TableView<LstLine>();
 	TableView<FRegister> regtable = new TableView<FRegister>();
+	TableView<SFR> sfr = new TableView<SFR>();
 
 	Button run = new Button();
 	Button step = new Button();
@@ -60,6 +64,12 @@ public class GUI extends Application implements Sim
     TableColumn<FRegister, Integer> adr1 = new TableColumn<>("BANK1");
     TableColumn<FRegister, Integer> gpr1 = new TableColumn<>("GPR");
     
+    TableColumn<SFR, String> sadr0 = new TableColumn<>("BANK0");
+    TableColumn<SFR, String> sfr0 = new TableColumn<>("SFR");
+    TableColumn<SFR, String> sadr1 = new TableColumn<>("BANK1");
+    TableColumn<SFR, String> sfr1 = new TableColumn<>("SFR");
+    
+    
 	
 	private void refreshReg() {
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
@@ -70,6 +80,19 @@ public class GUI extends Application implements Sim
 		else 
 			carryBit = '0';
 		carry.setText("Carry:	" +  carryBit);
+		
+		for(int j=0; j<67; j++) {
+			//regtable.getItems().add(new FRegister(j,reg.fReg[j+5],j,reg.fReg[j+5+127]));
+			regtable.getItems().set(j, new FRegister(j,reg.fReg[j+5],j,reg.fReg[j+5+127]));
+		}
+		
+		sfr.getItems().set(0, new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[0+127])));
+		sfr.getItems().set(1, new SFR("PCL", Integer.toBinaryString((reg.fReg[2])), "PCL", Integer.toBinaryString((reg.fReg[1+127]))));
+		sfr.getItems().set(2, new SFR("STATUS", Integer.toBinaryString((reg.fReg[3])), "STATUS", Integer.toBinaryString((reg.fReg[2+127]))));
+		sfr.getItems().set(3, new SFR("FSR", Integer.toBinaryString((reg.fReg[4])), "FSR", Integer.toBinaryString((reg.fReg[3+127]))));
+		sfr.getItems().set(4, new SFR("PORTA", Integer.toBinaryString((reg.fReg[5])), "TRISA", Integer.toBinaryString((reg.fReg[4+127]))));
+		sfr.getItems().set(5, new SFR("PORTB", Integer.toBinaryString((reg.fReg[6])), "TRISB", Integer.toBinaryString((reg.fReg[5+127]))));
+		
 	}
 	
 //----------------------------------Action---------------------------------------//
@@ -80,7 +103,9 @@ public class GUI extends Application implements Sim
 	{
 		reg.pc = 0;
 		
-	    ObservableList<LstLine> data = FXCollections.observableArrayList(
+	    ObservableList<SFR> data = FXCollections.observableArrayList(SFR -> new Observable[] {
+	    	
+	    }
 	           		            
 	    );
     
@@ -121,8 +146,22 @@ public class GUI extends Application implements Sim
 						}
 						
 						for(int j=0; j<67; j++) {
-							regtable.getItems().add(new FRegister(0,0,0,0));
+							regtable.getItems().add(new FRegister(j,reg.fReg[j+7],j,reg.fReg[j+7+127]));
 						}
+						
+						sfr0.setCellFactory(TextFieldTableCell.forTableColumn());
+						sfr1.setCellFactory(TextFieldTableCell.forTableColumn());
+				        sfr.setEditable(true);
+
+					    sfr.getItems().add(new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[0+127])));
+					    sfr.getItems().add(new SFR("PCL", Integer.toBinaryString((reg.fReg[2])), "PCL", Integer.toBinaryString((reg.fReg[1+127]))));
+					    sfr.getItems().add(new SFR("STATUS", Integer.toBinaryString((reg.fReg[3])), "STATUS", Integer.toBinaryString((reg.fReg[2+127]))));
+					    sfr.getItems().add(new SFR("FSR", Integer.toBinaryString((reg.fReg[4])), "FSR", Integer.toBinaryString((reg.fReg[3+127]))));
+					    sfr.getItems().add(new SFR("PORTA", Integer.toBinaryString((reg.fReg[5])), "TRISA", Integer.toBinaryString((reg.fReg[4+127]))));
+					    sfr.getItems().add(new SFR("PORTB", Integer.toBinaryString((reg.fReg[6])), "TRISB", Integer.toBinaryString((reg.fReg[5+127]))));
+						
+						
+						
 						leser.werte(AssemblerText.toString());
 						
 					} catch (IOException e1) {
@@ -165,11 +204,39 @@ public class GUI extends Application implements Sim
 			    reg.pc = 0;
 			    reg.wReg = 0;
 			    leser.maxBefehle = 0;
+			    for(int i=0; i<256;i++) {
+			    	reg.fReg[i] = 0;
+			    }
 			    refreshReg();
 			    
 				lst.requestFocus();
 				lst.getSelectionModel().select(zeilen[0]);
 		    }
+		});
+		
+		sfr0.setOnEditCommit(new EventHandler<TableColumn.CellEditEvent<SFR,String>>() {
+			@Override
+			public void handle(CellEditEvent<SFR, String> t) {
+				// TODO Auto-generated method stub
+
+				reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
+
+				//System.out.println(Integer.parseInt(sfr0.getCellData(0), 2));
+
+				
+			}
+		});
+		sfr1.setOnEditCommit(new EventHandler<TableColumn.CellEditEvent<SFR,String>>() {
+			@Override
+			public void handle(CellEditEvent<SFR, String> t) {
+				// TODO Auto-generated method stub
+
+				reg.fReg[t.getTablePosition().getRow()+127] = Integer.parseInt(t.getNewValue(),2);
+
+				//System.out.println(Integer.parseInt(sfr0.getCellData(0), 2));
+
+				
+			}
 		});
 		
 		lst.setOnMouseClicked(null);
@@ -181,22 +248,25 @@ public class GUI extends Application implements Sim
 		VBox controls = new VBox();
 		VBox register = new VBox();
         VBox conandreg = new VBox();
+        VBox fregister = new VBox();
 		
 		
 		controls.getChildren().addAll(run, step, reset);
 		register.getChildren().addAll(wreg, carry);
 		conandreg.getChildren().addAll(controls, register);
+		fregister.getChildren().addAll(sfr,regtable);
 
 		
         unten.getChildren().add(lst);
 		unten.getChildren().add(conandreg);
-		unten.getChildren().add(regtable);
-		root.setBottom(unten);
+		unten.getChildren().add(fregister);
+	    root.setBottom(unten);
 		root.setTop(filebutton);
 		
 
 
 		regtable.getColumns().addAll(adr0, gpr0, adr1, gpr1);
+		sfr.getColumns().addAll(sadr0, sfr0, sadr1, sfr1);
 		lst.getColumns().addAll(breakpoints, lines);
 		breakpoints.setMaxWidth(500);
 		
@@ -209,16 +279,32 @@ public class GUI extends Application implements Sim
         gpr0.setCellValueFactory(new PropertyValueFactory<>("Wert1"));
         adr1.setCellValueFactory(new PropertyValueFactory<>("Adr2"));
         gpr1.setCellValueFactory(new PropertyValueFactory<>("Wert2"));
+
         regtable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        
+        sadr0.setCellValueFactory(new PropertyValueFactory<>("Name1"));
+        sfr0.setCellValueFactory(new PropertyValueFactory<>("Wert1"));
+        sadr1.setCellValueFactory(new PropertyValueFactory<>("Name2"));
+        sfr1.setCellValueFactory(new PropertyValueFactory<>("Wert2"));
+        sfr.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
 
-	    lst.setItems(data);
+
+	    //lst.setItems(data);
         
 /*-------------------------------Formartierung--------------------------------*/
 		lst.setMinHeight(500);
 		lst.setMinWidth(700);
 		lst.setMaxHeight(500);
 		lst.setMaxWidth(700);
+		regtable.setMinHeight(400);
+		regtable.setMinWidth(300);
+		regtable.setMaxHeight(400);
+		regtable.setMaxWidth(300);
+		sfr.setMinHeight(150);
+		sfr.setMinWidth(300);
+		sfr.setMaxHeight(150);
+		sfr.setMaxWidth(300);
 		filebutton.setMinWidth(100);
 		filebutton.setText("Datei wählen...");
 
@@ -232,7 +318,7 @@ public class GUI extends Application implements Sim
 		
 		
 		HBox.setMargin(lst, new Insets(10, 10, 10, 10));
-		VBox.setMargin(run, new Insets(1, 1, 1, 10));
+		VBox.setMargin(run, new Insets(1, 100, 1, 10));
 		VBox.setMargin(step, new Insets(10, 1, 1, 10));
 		VBox.setMargin(reset, new Insets(10, 1, 1, 10)); 
 
