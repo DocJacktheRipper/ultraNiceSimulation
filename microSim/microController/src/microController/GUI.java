@@ -83,7 +83,7 @@ public class GUI extends Application implements Sim
 		
 		for(int j=0; j<67; j++) {
 			//regtable.getItems().add(new FRegister(j,reg.fReg[j+5],j,reg.fReg[j+5+127]));
-			regtable.getItems().set(j, new FRegister(j,reg.fReg[j+5],j,reg.fReg[j+5+127]));
+			regtable.getItems().set(j, new FRegister(j,reg.fReg[j+7],j,reg.fReg[j+7+127]));
 		}
 		
 		sfr.getItems().set(0, new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[0+127])));
