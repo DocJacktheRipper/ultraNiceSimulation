@@ -36,13 +36,13 @@ public class CommandList implements Sim
 		if( wert > 255)
 			reg.status.setC(0);
 		reg.wReg = wert & 0xFF;
-		System.out.println("SUBLW" + reg.wReg);
+		System.out.println("SUBLW");
 	}
 	public void MOVLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
 		reg.wReg = currentC;
-		System.out.println("MOVLW " + reg.wReg);
+		System.out.println("MOVLW");
 	}
 	public void IORLW(int currentC) {
 		currentC = currentC & 0xFF;
@@ -310,7 +310,11 @@ public class CommandList implements Sim
 		}
 		/** Complement F **/
 		public void COMF(int currentC) {
-			// TODO Auto-generated method stub
-			System.out.println("COMF TODO");
+			currentC = currentC & 0xFF;
+			
+			int wert = ~ acc.getValue(currentC);
+			acc.destinySave(currentC, wert);
+			
+			System.out.println("COMF");
 		}
 }

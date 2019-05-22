@@ -1,4 +1,4 @@
-package microController;
+package microController.gui_content;
 
 public class FRegister {
 	
@@ -52,6 +52,7 @@ public class FRegister {
 		this.adr1 = a;
 	}
 	
+	//-------------- Hexa-String ---------------//
 	public String getStr1() {
 		return str1;
 	}
@@ -63,5 +64,18 @@ public class FRegister {
 	}
 	public String getStr4() {
 		return str4;
+	}
+	
+	public void setStr1(String a) {
+		this.str1 = a;
+	}
+	public void setStr2(String a) {
+		this.str2 = a;
+	}
+	public void setStr3(String a) {
+		this.str3 = a;
+	}
+	public void setStr4(String a) {
+		this.str4 = a;
 	}
 }

@@ -1,8 +1,10 @@
-package microController;
+package microController.gui_content;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+
+import microController.Sim;
 
 public class Einleser implements Sim
 {

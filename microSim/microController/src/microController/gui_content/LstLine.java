@@ -1,4 +1,4 @@
-package microController;
+package microController.gui_content;
 
 import javafx.scene.control.RadioButton;
 

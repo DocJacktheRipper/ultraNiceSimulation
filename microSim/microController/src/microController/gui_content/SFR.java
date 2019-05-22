@@ -1,4 +1,4 @@
-package microController;
+package microController.gui_content;
 
 public class SFR {
 	

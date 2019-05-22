@@ -8,9 +8,6 @@ import java.io.FileReader;
 import java.io.IOException;
 
 import javafx.application.Application;
-import javafx.beans.Observable;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -28,6 +25,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import microController.gui_content.Einleser;
+import microController.gui_content.FRegister;
+import microController.gui_content.LstLine;
+import microController.gui_content.SFR;
 
 public class GUI extends Application implements Sim
 {
@@ -206,7 +207,6 @@ public class GUI extends Application implements Sim
 		sfr0.setOnEditCommit(new EventHandler<TableColumn.CellEditEvent<SFR,String>>() {
 			@Override
 			public void handle(CellEditEvent<SFR, String> t) {
-				// TODO Auto-generated method stub
 
 				reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
 
@@ -217,13 +217,11 @@ public class GUI extends Application implements Sim
 		});
 		sfr1.setOnEditCommit(new EventHandler<TableColumn.CellEditEvent<SFR,String>>() {
 			@Override
-			public void handle(CellEditEvent<SFR, String> t) {
-				// TODO Auto-generated method stub
-
+			public void handle(CellEditEvent<SFR, String> t) 
+			{
 				reg.fReg[t.getTablePosition().getRow()+127] = Integer.parseInt(t.getNewValue(),2);
 
 				//System.out.println(Integer.parseInt(sfr0.getCellData(0), 2));
-
 				
 			}
 		});
@@ -244,7 +242,6 @@ public class GUI extends Application implements Sim
 		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit);
 		conandreg.getChildren().addAll(controls, register);
 		fregister.getChildren().addAll(sfr,regtable);
-
 		
         unten.getChildren().add(lst);
 		unten.getChildren().add(conandreg);
@@ -253,7 +250,7 @@ public class GUI extends Application implements Sim
 		root.setTop(filebutton);
 		
 
-
+		
 		regtable.getColumns().addAll(adr0, gpr0, adr1, gpr1);
 		//regtable.getColumns().addAll(str1, gpr0, adr1, gpr1)
 		sfr.getColumns().addAll(sadr0, sfr0, sadr1, sfr1);
@@ -284,7 +281,6 @@ public class GUI extends Application implements Sim
         sfr.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
 
-
 	    //lst.setItems(data);
         
 /*-------------------------------Formartierung--------------------------------*/
@@ -309,7 +305,6 @@ public class GUI extends Application implements Sim
 		step.setText("Step");
 		reset.setMinWidth(100);
 		reset.setText("Reset");
-
 		
 		
 		HBox.setMargin(lst, new Insets(10, 10, 10, 10));
@@ -323,6 +318,9 @@ public class GUI extends Application implements Sim
 	}
 	/*----------------------------------------------------------------------------*/
 
+	
+	
+	
 	//------------------------- general Methods ---------------------------------//
 	private void refreshReg() {
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
