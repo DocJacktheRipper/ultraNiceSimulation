@@ -8,29 +8,9 @@ public class CommandList implements Sim
 		acc = new Operations();
 	}
 	
-	// Interne Methoden zum Überprüfen und setzen
-	private int getBank(int direction) {
-		if ((reg.fReg[3] & 0x20) == 0) {
-			return (direction & 0x7F); //Bank0
-		}
-		return (direction | 0x80); // Bank 1
-	}
+	//---------------- File-Register Operations -----------//
 	
-
-	
-	// File-Register Operations
-	public void MOVWF(int currentC) {
-		currentC = currentC & 0xFF;
-		reg.fReg[getBank(currentC)] = reg.wReg;
-		System.out.println("MOVWF");
-	}
-	public void MOVLW(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		reg.wReg = currentC;
-		System.out.println("MOVLW " + reg.wReg);
-	}
-	
+	//---------------- LW - Operations, direct Value --------------------//
 	public void ADDLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
@@ -54,178 +34,16 @@ public class CommandList implements Sim
 		
 		wert++;
 		if( wert > 255)
-			reg.status.setC(false);
+			reg.status.setC(0);
 		reg.wReg = wert & 0xFF;
 		System.out.println("SUBLW" + reg.wReg);
 	}
-	
-	public void ADDWF(int currentC)
+	public void MOVLW(int currentC)
 	{
 		currentC = currentC & 0xFF;
-		
-		int wert = acc.addiere(reg.wReg, reg.fReg[currentC]);
-		
-		currentC = getBank(currentC);
-		acc.destinySave(currentC, wert);
-
-		System.out.println("ADDWF");
+		reg.wReg = currentC;
+		System.out.println("MOVLW " + reg.wReg);
 	}
-	/** subtract W register from value of f-reg**/
-	public void SUBWF(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		int f = getBank(currentC);
-				
-		// 1. Inversion of W
-		int wert = ~ reg.wReg;
-		
-		wert = acc.addiere(wert, reg.fReg[f]);
-		
-		wert++;
-		if(wert > 255)
-			reg.status.setC(false);
-		
-		// Save Value
-		acc.destinySave(currentC, wert);
-		System.out.println("SUBWF");
-	}
-	
-	
-
-	public void CALL(int currentC)
-	{
-		System.out.println("CALL");
-		reg.stack.push(reg.pc);
-		reg.pc = currentC & 0x7FF;
-	}
-	
-	public void GOTO(int currentC)
-	{
-		reg.pc = (currentC & 0x7FF);
-		System.out.println("GOTO");
-		System.out.println(reg.pc);
-		reg.pc--;
-	}
-
-	public void MOVF(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		
-		if((currentC & 0x880) == 0x880) {
-			
-		}
-		
-		System.out.println("MOVF");
-	}
-
-	
-
-	public void DECFSZ(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		
-		int wert = reg.fReg[currentC];
-		wert = acc.decrement(wert);
-		acc.destinySave(currentC, wert);
-		if(wert == 0) 
-			reg.pc++;
-		
-		System.out.println("DECFSZ");
-	} 
-	public void DECF(int currentC) {
-		currentC = currentC & 0xFF;
-		
-		int wert = reg.fReg[currentC];
-		wert = acc.decrement(wert);
-		acc.destinySave(currentC, wert);
-		
-		System.out.println("DECF");
-	}
-
-	public void INCFSZ(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		
-		int wert = reg.fReg[currentC];
-		wert = acc.increment(wert);
-		acc.destinySave(currentC, wert);
-		if(wert == 0) 
-			reg.pc++;
-		
-		System.out.println("INCFSZ");
-	}
-	public void INCF(int currentC) {
-		currentC = currentC & 0xFF;
-		
-		System.out.println("DECFSZ");
-		int wert = reg.fReg[currentC];
-		wert = acc.increment(wert);
-		
-		acc.destinySave(currentC, wert);
-		
-	}
-
-	public void RLF(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		
-		int wert = acc.getValue(currentC);
-		wert = (wert << 1) | reg.status.getC();
-		reg.status.setC(wert >> 8);
-		acc.destinySave(currentC, wert);
-		
-		System.out.println("RLF");
-	}
-	public void RRF(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		
-		int wert = acc.getValue(currentC);
-		int c = reg.status.getC();
-		reg.status.setC(wert & 0b1);
-		wert = (wert >> 1 ) | (c << 7);
-		
-		acc.destinySave(currentC, wert);
-		
-		System.out.println("RRF");
-	}
-	
-	
-	public void BSF(int currentC)
-	{
-		System.out.println("BSF");
-	}
-	public void BCF(int currentC)
-	{
-		System.out.println("BCF");
-	}
-	public void BTFSC(int currentC)
-	{
-		System.out.println("BTFSC");
-	}
-	public void BTFSS(int currentC)
-	{
-		System.out.println("BTFSS");
-	}
-	
-	
-	public void SLEEP()
-	{
-		System.out.println("SLEEP");
-	}
-	public void CLRF(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		reg.fReg[currentC] = 0;
-		System.out.println("CLRF");
-	}
-	public void CLRW()
-	{
-		reg.wReg = 0;
-		System.out.println("CLRW");
-	}
-
-	
 	public void IORLW(int currentC) {
 		currentC = currentC & 0xFF;
 		reg.wReg = reg.wReg | currentC;
@@ -242,7 +60,221 @@ public class CommandList implements Sim
 		System.out.println("ANDLW");
 	}
 	
+	//----------------------- WF - Operations ----------------//
+	/** Add the contents of the W register with register ’f’. 
+	 * @param currentC
+	 */
+	public void ADDWF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.addiere(reg.wReg, acc.getValue(currentC));
+		
+		//currentC = acc.getBank(currentC);
+		acc.destinySave(currentC, wert);
 
+		System.out.println("ADDWF");
+	}
+	/** subtract W register from value of f-reg**/
+	public void SUBWF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		int f = acc.getBank(currentC);
+				
+		// 1. Inversion of W
+		int wert = ~ reg.wReg;
+		
+		wert = acc.addiere(wert, reg.fReg[f]);
+		
+		wert++;
+		if(wert > 255)
+			reg.status.setC(0);
+		
+		// Save Value
+		acc.destinySave(currentC, wert);
+		System.out.println("SUBWF");
+	}
+	public void MOVWF(int currentC) {
+		currentC = currentC & 0xFF;
+		reg.fReg[acc.getBank(currentC)] = reg.wReg;
+		System.out.println("MOVWF");
+	}
+	/** AND the W register with register 'f'. **/
+	public void ANDWF(int currentC) {
+		currentC = currentC & 0xFF;
+		int wert = reg.wReg & acc.getValue(currentC);
+		acc.destinySave(currentC, wert);
+		System.out.println("ANDLW");
+	}
+	/** Inclusive OR W with f **/
+	public void IORWF(int currentC) {
+		currentC = currentC & 0xFF;
+		int wert = reg.wReg | acc.getValue(currentC);
+		acc.destinySave(currentC, wert);
+		System.out.println("IORLW");
+	}
+	public void XORWF(int currentC) {
+		currentC = currentC & 0xFF;
+		int wert = reg.wReg ^ acc.getValue(currentC);
+		acc.destinySave(currentC, wert);
+		System.out.println("XORLW");
+	}
+	
+	//--------------------------- CALL and GOTO ------------------------//
+	public void CALL(int currentC)
+	{
+		System.out.println("CALL");
+		reg.stack.push(reg.pc);
+		reg.pc = currentC & 0x7FF;
+		reg.pc--;
+	}
+	
+	public void GOTO(int currentC)
+	{
+		reg.pc = (currentC & 0x7FF);
+		System.out.println("GOTO");
+		System.out.println(reg.pc);
+		reg.pc--;
+	}
+
+	
+	//------------------ Decrement and Increment --------------//
+	public void DECFSZ(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.getValue(currentC);
+		wert = acc.decrement(wert);
+		acc.destinySave(currentC, wert);
+		if(wert == 0) 
+			reg.pc++;
+		
+		System.out.println("DECFSZ");
+	} 
+	public void DECF(int currentC) {
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.getValue(currentC);
+		wert = acc.decrement(wert);
+		acc.destinySave(currentC, wert);
+		
+		System.out.println("DECF");
+	}
+
+	public void INCFSZ(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.getValue(currentC);
+		wert = acc.increment(wert);
+		acc.destinySave(currentC, wert);
+		if(wert == 0) 
+			reg.pc++;
+		
+		System.out.println("INCFSZ");
+	}
+	public void INCF(int currentC) {
+		currentC = currentC & 0xFF;
+		
+		System.out.println("INCF");
+		int wert = acc.getValue(currentC);
+		wert = acc.increment(wert);
+		
+		acc.destinySave(currentC, wert);
+		
+	}
+
+	//--------------------- Rotation ------------------//
+	/**
+	 * Rotate Left f through Carry.
+	 * @param currentC
+	 */
+	public void RLF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.getValue(currentC);
+		wert = (wert << 1) | reg.status.getC();
+		reg.status.setC(wert >> 8);
+		acc.destinySave(currentC, wert);
+		
+		System.out.println("RLF");
+	}
+	/**
+	 * Rotate Right f through Carry 
+	 * @param currentC
+	 */
+	public void RRF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.getValue(currentC);
+		int c = reg.status.getC();
+		reg.status.setC(wert & 0b1);
+		wert = (wert >> 1 ) | (c << 7);
+		
+		acc.destinySave(currentC, wert);
+		
+		System.out.println("RRF");
+	}
+	
+	//------------------------ Bitwise-Operations ----------------------//
+	public void BSF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		
+		int wert = acc.getValue(currentC);
+		
+		// Shift to position
+		// to set at position
+		wert = wert | acc.shiftToPosition(currentC);
+
+		acc.destinySave(currentC, wert);
+		System.out.println("BSF");
+	}
+	public void BCF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		int wert = acc.getValue(currentC);
+		
+		// Shift to position and invert 
+		// to clear at Position
+		wert = wert & (~ acc.shiftToPosition(currentC));
+
+		acc.destinySave(currentC, wert);
+		System.out.println("BCF");
+	}
+	public void BTFSC(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		if (acc.getBitPosition(currentC) == 0)
+			reg.pc++;
+		System.out.println("BTFSC");
+	}
+	public void BTFSS(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		if (acc.getBitPosition(currentC) == 1)
+			reg.pc++;
+		System.out.println("BTFSS");
+	}
+	
+	//---------------- Reset / Clear ---------------//
+	public void CLRF(int currentC)
+	{
+		currentC = currentC & 0xFF;
+		reg.fReg[acc.getBank(currentC)] = 0;
+		reg.status.setZ(1);
+		System.out.println("CLRF");
+	}
+	public void CLRW()
+	{
+		reg.wReg = 0;
+		reg.status.setZ(1);
+		System.out.println("CLRW");
+	}
+	
+	//------------------ Return -------------------//
 	public void RETLW(int currentC) {
 		System.out.println("RETLW");
 		MOVLW(currentC);
@@ -253,6 +285,32 @@ public class CommandList implements Sim
 		reg.pc = reg.stack.pop();
 	}
 
-	
-
+	//------------------- Divers ----------------//
+		/** Sleep for 5ms **/
+		public void SLEEP()
+		{
+			
+			try {
+				Thread.sleep(5);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+			System.out.println("SLEEP");
+		}
+		//-------------------------------  --------------------//
+		public void MOVF(int currentC)
+		{
+			currentC = currentC & 0xFF;
+			
+			int wert = acc.getBank(currentC);
+			acc.destinySave(currentC, wert);
+			reg.status.setZ(1);
+			
+			System.out.println("MOVF");
+		}
+		/** Complement F **/
+		public void COMF(int currentC) {
+			// TODO Auto-generated method stub
+			System.out.println("COMF TODO");
+		}
 }

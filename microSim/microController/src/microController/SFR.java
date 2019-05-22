@@ -11,7 +11,7 @@ public class SFR {
 		this.name1 = name1;
 		this.name2 = name2;
 		this.wert1 = wert1;
-		this.wert2 = wert2;
+		this.wert2 = wert2; 
 	}
 	
 	public String getName1() {

@@ -145,43 +145,59 @@ public class CommandFinder implements Sim
 		case 0x0:
 			zeroStartCommands(currentC); // U.A. MOVWF & SLEEP
 			break;
-		case 0x8:
-			alleBefehle.MOVF(currentC);
-			break;
-		case 0x7:
-			alleBefehle.ADDWF(currentC);
-			break;
-		case 0x2:
-			alleBefehle.SUBWF(currentC);
-			break;
-
-		case 0xB:
-			alleBefehle.DECFSZ(currentC);
-			break;
-		case 0x3:
-			alleBefehle.DECF(currentC);
-			break;
-		case 0xF:
-			alleBefehle.INCFSZ(currentC);
-			break;
-		case 0xA: 
-			alleBefehle.INCF(currentC);
-			break;
-		case 0xD:
-			alleBefehle.RLF(currentC);
-			break;
-		case 0xC:
-			alleBefehle.RRF(currentC);
-			break;
-
 		// Clear
 		case 0x01:
 			if (currentC <= 0x7F) {
 				alleBefehle.CLRF(currentC);
+				break;
 			} else if (currentC > 0x7F) {
 				alleBefehle.CLRW();
+				break;
 			}
+		case 0x2:
+			alleBefehle.SUBWF(currentC);
+			break;
+		case 0x3:
+			alleBefehle.DECF(currentC);
+			break;
+		case 0x4:
+			alleBefehle.IORWF(currentC);
+			break;
+		case 0x5:
+			alleBefehle.ANDWF(currentC);
+			break;
+		case 0x6:
+			alleBefehle.XORWF(currentC);
+			break;
+		case 0x7:
+			alleBefehle.ADDWF(currentC);
+			break;
+		case 0x8:
+			alleBefehle.MOVF(currentC);
+			break;
+		case 0x9:
+			alleBefehle.COMF(currentC);
+			break;
+		case 0xA: 
+			alleBefehle.INCF(currentC);
+			break;
+		case 0xB:
+			alleBefehle.DECFSZ(currentC);
+			break;
+		case 0xC:
+			alleBefehle.RRF(currentC);
+			break;
+		case 0xD:
+			alleBefehle.RLF(currentC);
+			break;
+		case 0xE:
+			System.out.println("Swap nibbles in f");
+			break;
+		case 0xF:
+			alleBefehle.INCFSZ(currentC);
+			break;
 		}
+
 	}
 
 	private void zeroStartCommands(int currentC)
