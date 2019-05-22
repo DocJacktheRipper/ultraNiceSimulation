@@ -23,7 +23,7 @@ public class FRegister {
 		this.str1 = hexString;
 		this.str2 = hexString2;
 		this.str3 = hexString3;
-		this.str3 = hexString4;
+		this.str4 = hexString4;
 	}
 
 	public int getAdr1() {

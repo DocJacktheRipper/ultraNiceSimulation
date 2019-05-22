@@ -29,6 +29,7 @@ import microController.gui_content.Einleser;
 import microController.gui_content.FRegister;
 import microController.gui_content.LstLine;
 import microController.gui_content.SFR;
+import microController.gui_content.StackTable;
 
 public class GUI extends Application implements Sim
 {
@@ -38,6 +39,7 @@ public class GUI extends Application implements Sim
 	TableView<LstLine> lst = new TableView<LstLine>();
 	TableView<FRegister> regtable = new TableView<FRegister>();
 	TableView<SFR> sfr = new TableView<SFR>();
+	TableView<StackTable> stacktable= new TableView<StackTable>();
 
 	Button run = new Button();
 	Button step = new Button();
@@ -63,6 +65,9 @@ public class GUI extends Application implements Sim
     
     TableColumn<LstLine, RadioButton> breakpoints = new TableColumn<>("BP");
     TableColumn<LstLine, String> lines = new TableColumn<LstLine, String>("LST");
+    
+    TableColumn<StackTable, Integer> stkPos = new TableColumn<>("Pos");
+    TableColumn<StackTable, Integer> stkWert = new TableColumn<>("Adr");
     
     TableColumn<FRegister, Integer> adr0 = new TableColumn<>("BANK0");
     TableColumn<FRegister, Integer> gpr0 = new TableColumn<>("GPR");
@@ -144,7 +149,11 @@ public class GUI extends Application implements Sim
 					    sfr.getItems().add(new SFR("FSR", Integer.toBinaryString((reg.fReg[4])), "FSR", Integer.toBinaryString((reg.fReg[3+127]))));
 					    sfr.getItems().add(new SFR("PORTA", Integer.toBinaryString((reg.fReg[5])), "TRISA", Integer.toBinaryString((reg.fReg[4+127]))));
 					    sfr.getItems().add(new SFR("PORTB", Integer.toBinaryString((reg.fReg[6])), "TRISB", Integer.toBinaryString((reg.fReg[5+127]))));
-						
+					    
+					    //int[] stk = reg.stack.getArray();
+					    for(int i=0; i<8; i++) {
+					    stacktable.getItems().add(new StackTable(i, reg.stack.getArray()[i]));
+					    }
 						
 						
 						leser.werte(AssemblerText.toString());
@@ -197,6 +206,7 @@ public class GUI extends Application implements Sim
 			    for(int i=0; i<256;i++) {
 			    	reg.fReg[i] = 0;
 			    }
+			    reg.status.setZ(1);
 			    refreshReg();
 			    
 				lst.requestFocus();
@@ -239,7 +249,7 @@ public class GUI extends Application implements Sim
 		
 		
 		controls.getChildren().addAll(run, step, reset);
-		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit);
+		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit, stacktable);
 		conandreg.getChildren().addAll(controls, register);
 		fregister.getChildren().addAll(sfr,regtable);
 		
@@ -255,6 +265,7 @@ public class GUI extends Application implements Sim
 		//regtable.getColumns().addAll(str1, gpr0, adr1, gpr1)
 		sfr.getColumns().addAll(sadr0, sfr0, sadr1, sfr1);
 		lst.getColumns().addAll(breakpoints, lines);
+		stacktable.getColumns().addAll(stkPos, stkWert);
 		breakpoints.setMaxWidth(500);
 		
 		
@@ -271,7 +282,6 @@ public class GUI extends Application implements Sim
         gpr0.setCellValueFactory(new PropertyValueFactory<>("Str2"));
         adr1.setCellValueFactory(new PropertyValueFactory<>("Str3"));
         gpr1.setCellValueFactory(new PropertyValueFactory<>("Str4"));
-
         regtable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         
         sadr0.setCellValueFactory(new PropertyValueFactory<>("Name1"));
@@ -279,6 +289,10 @@ public class GUI extends Application implements Sim
         sadr1.setCellValueFactory(new PropertyValueFactory<>("Name2"));
         sfr1.setCellValueFactory(new PropertyValueFactory<>("Wert2"));
         sfr.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        
+        stkPos.setCellValueFactory(new PropertyValueFactory<>("Pos"));
+        stkWert.setCellValueFactory(new PropertyValueFactory<>("Wert"));
+        stacktable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
 
 	    //lst.setItems(data);
@@ -288,16 +302,21 @@ public class GUI extends Application implements Sim
 		lst.setMinWidth(700);
 		lst.setMaxHeight(500);
 		lst.setMaxWidth(700);
-		regtable.setMinHeight(400);
-		regtable.setMinWidth(300);
-		regtable.setMaxHeight(400);
-		regtable.setMaxWidth(300);
 		sfr.setMinHeight(150);
 		sfr.setMinWidth(300);
 		sfr.setMaxHeight(150);
 		sfr.setMaxWidth(300);
+		regtable.setMinHeight(350);
+		regtable.setMinWidth(300);
+		regtable.setMaxHeight(350);
+		regtable.setMaxWidth(300);
+		stacktable.setMinHeight(300);
+		stacktable.setMinWidth(100);
+		stacktable.setMaxHeight(300);
+		stacktable.setMaxWidth(100);
 		filebutton.setMinWidth(100);
 		filebutton.setText("Datei wählen...");
+		
 
 		run.setMinWidth(100);
 		run.setText("Run");
@@ -343,6 +362,10 @@ public class GUI extends Application implements Sim
 		sfr.getItems().set(3, new SFR("FSR", Integer.toBinaryString((reg.fReg[4])), "FSR", Integer.toBinaryString((reg.fReg[3+127]))));
 		sfr.getItems().set(4, new SFR("PORTA", Integer.toBinaryString((reg.fReg[5])), "TRISA", Integer.toBinaryString((reg.fReg[4+127]))));
 		sfr.getItems().set(5, new SFR("PORTB", Integer.toBinaryString((reg.fReg[6])), "TRISB", Integer.toBinaryString((reg.fReg[5+127]))));
+		
+	    for(int i=0; i<8; i++) {
+	    stacktable.getItems().set(i, new StackTable(i, reg.stack.getArray()[i]));
+	    }
 		
 	}
 	private void startInstructions() {
