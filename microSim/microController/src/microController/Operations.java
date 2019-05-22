@@ -143,14 +143,16 @@ class Operations implements Sim{
 	 * @return bit 7-9 of the parameter
 	 */
 	int getBitPosition(int currentC) {
-		return (currentC & 0x38) >> 7;
+		return (currentC & 0x380) >> 7;
 	}
 	/**
-	 * Shift to position of which the Bit shall be changed. 
+	 * Shift a set bit to position of which the Bit shall be changed. 
 	 * @param currentC the Command to declare where to find the Bit
 	 * @return a value with only one "1" in binary code
 	 */
 	int shiftToPosition(int currentC) {
+		watchdog.count();
+		
 		int bit = 1;
 		for (int i=0; i < getBitPosition(currentC); i++) {
 			bit = bit << 1;

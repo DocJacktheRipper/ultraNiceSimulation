@@ -219,10 +219,9 @@ public class CommandList implements Sim
 	}
 	
 	//------------------------ Bitwise-Operations ----------------------//
+	/** Bit Set F - set Bit at given Position to 1 **/
 	public void BSF(int currentC)
-	{
-		currentC = currentC & 0xFF;
-		
+	{	
 		int wert = acc.getValue(currentC);
 		
 		// Shift to position
@@ -232,9 +231,9 @@ public class CommandList implements Sim
 		acc.destinySave(currentC, wert);
 		System.out.println("BSF");
 	}
+	/** Bit Set F - set Bit at given Position to 0 **/
 	public void BCF(int currentC)
 	{
-		currentC = currentC & 0xFF;
 		int wert = acc.getValue(currentC);
 		
 		// Shift to position and invert 
@@ -244,16 +243,16 @@ public class CommandList implements Sim
 		acc.destinySave(currentC, wert);
 		System.out.println("BCF");
 	}
+	/** Bit Test f, Skip if Clear. Skip next Command if this bit is 0. **/
 	public void BTFSC(int currentC)
 	{
-		currentC = currentC & 0xFF;
 		if (acc.getBitPosition(currentC) == 0)
 			reg.pc++;
 		System.out.println("BTFSC");
 	}
+	/** Bit  Skip if Set. Skip next Command if this bit is 1. **/
 	public void BTFSS(int currentC)
 	{
-		currentC = currentC & 0xFF;
 		if (acc.getBitPosition(currentC) == 1)
 			reg.pc++;
 		System.out.println("BTFSS");

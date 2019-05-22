@@ -116,19 +116,19 @@ public class CommandFinder implements Sim
 	 */
 	private void startWith1(int currentC)
 	{
-		switch (currentC >> 8) {
+		switch ((currentC >> 10) & 3) {
 		// Bitoriented Operations
-		case 0x14:
-			alleBefehle.BSF(currentC);
-			break;
-		case 0x10:
+		case 0x0:
 			alleBefehle.BCF(currentC);
 			break;
-		case 0x18:
-			alleBefehle.BTFSC(currentC);
+		case 0x1:
+			alleBefehle.BSF(currentC);
 			break;
-		case 0x1C:
+		case 0x2:
 			alleBefehle.BTFSS(currentC);
+			break;
+		case 0x3:
+			alleBefehle.BTFSC(currentC);
 			break;
 		}
 	}
