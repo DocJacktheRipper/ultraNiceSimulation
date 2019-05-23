@@ -30,6 +30,7 @@ public class StatusRegister implements Sim
 		return reg.fReg[3] & 0b1;
 	}
 	
+	 
 	/**
 	 * Set DC (2) to 0 or 1, depending on parameter
 	 * @param bit 1 or 0

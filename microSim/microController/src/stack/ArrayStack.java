@@ -30,4 +30,5 @@ public class ArrayStack implements Sim {
 		return elements;
 	}
 
+	
 }

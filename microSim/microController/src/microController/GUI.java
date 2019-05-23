@@ -53,6 +53,7 @@ public class GUI extends Application implements Sim
 	File AssemblerText;
 	BufferedReader buffer = null;
 
+	
 	Einleser leser;
 
 	String string = null;

@@ -209,6 +209,7 @@ public class CommandList implements Sim
 	 * @param currentC
 	 */
 	public void RLF(int currentC)
+	
 	{
 		reg.countTMR0();
 		currentC = currentC & 0xFF;

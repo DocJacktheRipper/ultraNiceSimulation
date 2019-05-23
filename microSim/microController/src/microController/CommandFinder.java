@@ -18,6 +18,7 @@ public class CommandFinder implements Sim
 	 */
 	public void befehlsaufruf(int i)
 	{
+		
 		first2Bits(i);
 		reg.pc++;
 	}

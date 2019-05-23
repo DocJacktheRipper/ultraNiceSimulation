@@ -15,6 +15,8 @@ class Operations implements Sim{
 	 * @param currentC
 	 * @param wert
 	 */
+	
+	
 	void destinySave(int currentC, int wert) 
 	{
 		watchdog.count();
