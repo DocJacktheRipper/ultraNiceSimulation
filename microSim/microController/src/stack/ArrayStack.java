@@ -1,6 +1,7 @@
 package stack;
+import microController.Sim;
 
-public class ArrayStack {
+public class ArrayStack implements Sim {
 
 	private int[] elements;
 	private int pointer;
@@ -8,20 +9,25 @@ public class ArrayStack {
 
 	public ArrayStack() {
 		elements = new int[maxSize];
-		pointer = 0;
+		pointer = -1;
 	}
 	
-	public void push(int s) {
+	public void push(int s) 
+	{
 		pointer++;
 		if (pointer >= maxSize) {
 			pointer = 0;
 			System.out.println("Warnung: \nErster Eintrag im Stack wird überschrieben");
 		}
-		elements[pointer] = s;
+		elements[pointer] = s;	
 	}
 
 	public int pop() {
 		return elements[pointer--];
+	}
+
+	public int[] getArray() {
+		return elements;
 	}
 
 }

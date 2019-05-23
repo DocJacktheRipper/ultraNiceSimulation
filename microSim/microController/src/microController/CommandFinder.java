@@ -148,10 +148,10 @@ public class CommandFinder implements Sim
 		// Clear
 		case 0x01:
 			if (currentC <= 0x7F) {
-				alleBefehle.CLRF(currentC);
+				alleBefehle.CLRW();
 				break;
 			} else if (currentC > 0x7F) {
-				alleBefehle.CLRW();
+				alleBefehle.CLRF(currentC);
 				break;
 			}
 		case 0x2:

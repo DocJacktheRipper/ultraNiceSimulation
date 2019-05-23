@@ -15,9 +15,11 @@ public class StatusRegister implements Sim
 	void setC(int bit) {
 		watchdog.count();
 		if(bit==1) {
-			reg.fReg[3] = reg.fReg[3] | 0b1; // Setze Carry-Flag auf 1
+			reg.fReg[3] = reg.fReg[3] | 0b1;
+			reg.fReg[3+0x80] = reg.fReg[3+0x80] | 0b1;// Setze Carry-Flag auf 1
 		}else if(bit==0) {
-			reg.fReg[3] = reg.fReg[3] & 0xFFFE; // Setze Carry-Flag auf 0
+			reg.fReg[3] = reg.fReg[3] & 0xFFFE;
+			reg.fReg[3+0x80] = reg.fReg[3+0x80] & 0xFFFE;// Setze Carry-Flag auf 0
 		}
 		else {
 			System.out.println("Carry-Flag kritischer Fehler!!!!!!1!11!");
@@ -35,9 +37,11 @@ public class StatusRegister implements Sim
 	void setDC(int bit) {
 		watchdog.count();
 		if(bit==1) {
-			reg.fReg[3] = reg.fReg[3] | 0b10; // Setze Carry-Flag auf 1
+			reg.fReg[3] = reg.fReg[3] | 0b10;
+			reg.fReg[3+0x80] = reg.fReg[3+0x80] | 0b10;// Setze Carry-Flag auf 1
 		}else if(bit==0) {
-			reg.fReg[3] = reg.fReg[3] & ~0x10; // Setze Carry-Flag auf 0
+			reg.fReg[3] = reg.fReg[3] & ~0b10; 
+			reg.fReg[3+0x80] = reg.fReg[3+0x80] & ~0b10;// Setze Carry-Flag auf 0
 		}
 		else {
 			System.out.println("Carry-Flag kritischer Fehler!!!!!!1!11!");
@@ -52,9 +56,11 @@ public class StatusRegister implements Sim
 	void setZ(int i) {
 		watchdog.count();
 		if(i==1) {
-			reg.fReg[3] = reg.fReg[3] | 0b100; // Setze Zero-Flag auf 1
+			reg.fReg[3] = reg.fReg[3] | 0b100;
+			reg.fReg[3+0x80] = reg.fReg[3+0x80] | 0b100;// Setze Zero-Flag auf 1
 		}else if(i==0) {
-			reg.fReg[3] = reg.fReg[3] & ~0b100; // Setze Zero-Flag auf 0
+			reg.fReg[3] = reg.fReg[3] & ~0b100;
+			reg.fReg[3+0x80] = reg.fReg[3+0x80] & ~0b100;// Setze Zero-Flag auf 0
 		}		
 	}
 	/** Get bit 2 (Z) of Status-Register**/
@@ -71,9 +77,11 @@ public class StatusRegister implements Sim
 		void set_PD(int bit) {
 			watchdog.count();
 			if(bit==1) {
-				reg.fReg[3] = reg.fReg[3] | 0b1000; // Set Bit 3 
+				reg.fReg[3] = reg.fReg[3] | 0b1000;
+				reg.fReg[3] = reg.fReg[3] | 0b1000;// Set Bit 3 
 			}else if(bit==0) {
-				reg.fReg[3] = reg.fReg[3] & ~0b1000; 
+				reg.fReg[3] = reg.fReg[3] & ~0b1000;
+				reg.fReg[3+0x80] = reg.fReg[3+0x80] & ~0b1000;
 			}
 		}
 		int getPD() {
@@ -87,9 +95,11 @@ public class StatusRegister implements Sim
 		void set_TO(int bit) {
 			watchdog.count();
 			if(bit==1) {
-				reg.fReg[3] = reg.fReg[3] | 0x10; // Set Bit 3 
+				reg.fReg[3] = reg.fReg[3] | 0x10;
+				reg.fReg[3+0x80] = reg.fReg[3+0x80] | 0x10;// Set Bit 3 
 			}else if(bit==0) {
 				reg.fReg[3] = reg.fReg[3] & ~0x10; 
+				reg.fReg[3+0x80] = reg.fReg[3+0x80] & ~0x10;
 			}
 		}
 		int getTO() {
@@ -102,8 +112,10 @@ public class StatusRegister implements Sim
 		watchdog.count();
 		if(i==1) {
 			reg.fReg[3] = reg.fReg[3] | 0x20; 
+			reg.fReg[3+0x80] = reg.fReg[3+0x80] | 0x20; 
 		}else if(i==0) {
 			reg.fReg[3] = reg.fReg[3] & ~0x20; 
+			reg.fReg[3+0x80] = reg.fReg[3+0x80] & ~0x20; 
 		}
 	}
 	/** Get bit 5 (RP0) of Status-Register to determine whether Bank 0 or 1 is affected**/

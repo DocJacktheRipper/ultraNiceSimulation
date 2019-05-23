@@ -53,7 +53,6 @@ public class GUI extends Application implements Sim
 	File AssemblerText;
 	BufferedReader buffer = null;
 
-//	Einleser leser = new Einleser();
 	Einleser leser;
 
 	String string = null;
@@ -63,7 +62,7 @@ public class GUI extends Application implements Sim
 	Label Z = new Label("Z: ");
 	Label RP0_bit = new Label("RP0: ");
     
-    TableColumn<LstLine, RadioButton> breakpoints = new TableColumn<>("BP");
+    static TableColumn<LstLine, RadioButton> breakpoints = new TableColumn<>("BP");
     TableColumn<LstLine, String> lines = new TableColumn<LstLine, String>("LST");
     
     TableColumn<StackTable, Integer> stkPos = new TableColumn<>("Pos");
@@ -132,7 +131,7 @@ public class GUI extends Application implements Sim
 						}
 						
 //						for(int j=0; j<67; j++) {
-//							regtable.getItems().add(new FRegister(j,reg.fReg[j+7],j,reg.fReg[j+7+127]));
+//							regtable.getItems().add(new FRegister(j,reg.fReg[j+7],j,reg.fReg[j+7+0x80]));
 //						}
 						for(int j=0xC; j<0x50; j++) {
 							//regtable.getItems().add(new FRegister(j,reg.fReg[j],j,reg.fReg[j+0x80]));
@@ -143,12 +142,17 @@ public class GUI extends Application implements Sim
 						sfr1.setCellFactory(TextFieldTableCell.forTableColumn());
 				        sfr.setEditable(true);
 
-					    sfr.getItems().add(new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[0+127])));
-					    sfr.getItems().add(new SFR("PCL", Integer.toBinaryString((reg.fReg[2])), "PCL", Integer.toBinaryString((reg.fReg[1+127]))));
-					    sfr.getItems().add(new SFR("STATUS", Integer.toBinaryString((reg.fReg[3])), "STATUS", Integer.toBinaryString((reg.fReg[2+127]))));
-					    sfr.getItems().add(new SFR("FSR", Integer.toBinaryString((reg.fReg[4])), "FSR", Integer.toBinaryString((reg.fReg[3+127]))));
-					    sfr.getItems().add(new SFR("PORTA", Integer.toBinaryString((reg.fReg[5])), "TRISA", Integer.toBinaryString((reg.fReg[4+127]))));
-					    sfr.getItems().add(new SFR("PORTB", Integer.toBinaryString((reg.fReg[6])), "TRISB", Integer.toBinaryString((reg.fReg[5+127]))));
+					    sfr.getItems().add(new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[1+0x80])));
+					    sfr.getItems().add(new SFR("PCL", Integer.toBinaryString((reg.fReg[2])), "PCL", Integer.toBinaryString((reg.fReg[2+0x80]))));
+					    sfr.getItems().add(new SFR("STATUS", Integer.toBinaryString((reg.fReg[3])), "STATUS", Integer.toBinaryString((reg.fReg[3+0x80]))));
+					    sfr.getItems().add(new SFR("FSR", Integer.toBinaryString((reg.fReg[4])), "FSR", Integer.toBinaryString((reg.fReg[4+0x80]))));
+					    sfr.getItems().add(new SFR("PORTA", Integer.toBinaryString((reg.fReg[5])), "TRISA", Integer.toBinaryString((reg.fReg[5+0x80]))));
+					    sfr.getItems().add(new SFR("PORTB", Integer.toBinaryString((reg.fReg[6])), "TRISB", Integer.toBinaryString((reg.fReg[6+0x80]))));
+					    sfr.getItems().add(new SFR(" ", " ", " ", " "));
+					    sfr.getItems().add(new SFR("EEDATA", Integer.toBinaryString((reg.fReg[8])), "EECON1", Integer.toBinaryString((reg.fReg[8+0x80]))));
+					    sfr.getItems().add(new SFR("EEADR", Integer.toBinaryString((reg.fReg[9])), "EECON2", Integer.toBinaryString((reg.fReg[9+0x80]))));
+					    sfr.getItems().add(new SFR("PCLATH", Integer.toBinaryString((reg.fReg[10])), "PCLATH", Integer.toBinaryString((reg.fReg[10+0x80]))));
+					    sfr.getItems().add(new SFR("INTCON", Integer.toBinaryString((reg.fReg[11])), "INTCON", Integer.toBinaryString((reg.fReg[11+0x80]))));
 					    
 					    //int[] stk = reg.stack.getArray();
 					    for(int i=0; i<8; i++) {
@@ -173,15 +177,10 @@ public class GUI extends Application implements Sim
 			{
 				while (!breakpoints.getCellData(zeilen[reg.pc]).isSelected()) {
 					decoder.befehlsaufruf(reg.pc);
-					refreshReg();
 					lst.requestFocus();
 					lst.getSelectionModel().select(zeilen[reg.pc]);
-					try {
-						Thread.sleep(15);
-					} catch (InterruptedException e1) {
-						e1.printStackTrace();
-					}
 				}
+				refreshReg();
 			}
 		});
 		
@@ -203,10 +202,18 @@ public class GUI extends Application implements Sim
 			    reg.pc = 0;
 			    reg.wReg = 0;
 			    leser.maxBefehle = 0;
+			    
 			    for(int i=0; i<256;i++) {
 			    	reg.fReg[i] = 0;
 			    }
-			    reg.status.setZ(1);
+			    
+			    // Set Port to 255
+			    reg.fReg[1] = 0xFF;
+				reg.fReg[5] = 0xFF;
+				reg.fReg[6] = 0xFF;
+				
+			    reg.status.set_PD(1);
+			    startInstructions();
 			    refreshReg();
 			    
 				lst.requestFocus();
@@ -218,7 +225,13 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(CellEditEvent<SFR, String> t) {
 
-				reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
+				if(t.getTablePosition().getRow()+1 == 3 || t.getTablePosition().getRow()+1 == 4) {
+				    reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
+				    reg.fReg[t.getTablePosition().getRow()+1+0x80] = Integer.parseInt(t.getNewValue(),2);
+				}
+				else {
+					reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
+				}
 
 				//System.out.println(Integer.parseInt(sfr0.getCellData(0), 2));
 
@@ -229,7 +242,7 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(CellEditEvent<SFR, String> t) 
 			{
-				reg.fReg[t.getTablePosition().getRow()+127] = Integer.parseInt(t.getNewValue(),2);
+				reg.fReg[t.getTablePosition().getRow()+0x80+1] = Integer.parseInt(t.getNewValue(),2);
 
 				//System.out.println(Integer.parseInt(sfr0.getCellData(0), 2));
 				
@@ -349,30 +362,38 @@ public class GUI extends Application implements Sim
 		Z.setText("Z:	" +  reg.status.getZ());
 		RP0_bit.setText("RP0:	"+ reg.status.getRP0());
 		
-		
 		for(int j=0xC; j<0x50; j++) {
-			//regtable.getItems().add(new FRegister(j,reg.fReg[j+5],j,reg.fReg[j+5+127]));
+			//regtable.getItems().add(new FRegister(j,reg.fReg[j+5],j,reg.fReg[j+5+0x80]));
 			regtable.getItems().set(j-0xC, new FRegister(Integer.toHexString(j),Integer.toHexString(reg.fReg[j]), Integer.toHexString(j), Integer.toHexString(reg.fReg[j+0x80])) );
 			//regtable.getItems().set(j-0xC, new FRegister(j, reg.fReg[j], j, reg.fReg[j+0x80]) );
 		}
 		
-		sfr.getItems().set(0, new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[0+127])));
-		sfr.getItems().set(1, new SFR("PCL", Integer.toBinaryString((reg.fReg[2])), "PCL", Integer.toBinaryString((reg.fReg[1+127]))));
-		sfr.getItems().set(2, new SFR("STATUS", Integer.toBinaryString((reg.fReg[3])), "STATUS", Integer.toBinaryString((reg.fReg[2+127]))));
-		sfr.getItems().set(3, new SFR("FSR", Integer.toBinaryString((reg.fReg[4])), "FSR", Integer.toBinaryString((reg.fReg[3+127]))));
-		sfr.getItems().set(4, new SFR("PORTA", Integer.toBinaryString((reg.fReg[5])), "TRISA", Integer.toBinaryString((reg.fReg[4+127]))));
-		sfr.getItems().set(5, new SFR("PORTB", Integer.toBinaryString((reg.fReg[6])), "TRISB", Integer.toBinaryString((reg.fReg[5+127]))));
+		sfr.getItems().set(0, new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[1+0x80])));
+		sfr.getItems().set(1, new SFR("PCL", Integer.toBinaryString((reg.fReg[2])), "PCL", Integer.toBinaryString((reg.fReg[2+0x80]))));
+		sfr.getItems().set(2, new SFR("STATUS", Integer.toBinaryString((reg.fReg[3])), "STATUS", Integer.toBinaryString((reg.fReg[3+0x80]))));
+		sfr.getItems().set(3, new SFR("FSR", Integer.toBinaryString((reg.fReg[4])), "FSR", Integer.toBinaryString((reg.fReg[4+0x80]))));
+		sfr.getItems().set(4, new SFR("PORTA", Integer.toBinaryString((reg.fReg[5])), "TRISA", Integer.toBinaryString((reg.fReg[5+0x80]))));
+		sfr.getItems().set(5, new SFR("PORTB", Integer.toBinaryString((reg.fReg[6])), "TRISB", Integer.toBinaryString((reg.fReg[6+0x80]))));
+	    sfr.getItems().set(6, new SFR(" ", " ", " ", " "));
+	    sfr.getItems().set(7, new SFR("EEDATA", Integer.toBinaryString((reg.fReg[8])), "EECON1", Integer.toBinaryString((reg.fReg[8+0x80]))));
+	    sfr.getItems().set(8, new SFR("EEADR", Integer.toBinaryString((reg.fReg[9])), "EECON2", Integer.toBinaryString((reg.fReg[9+0x80]))));
+	    sfr.getItems().set(9, new SFR("PCLATH", Integer.toBinaryString((reg.fReg[10])), "PCLATH", Integer.toBinaryString((reg.fReg[10+0x80]))));
+	    sfr.getItems().set(10, new SFR("INTCON", Integer.toBinaryString((reg.fReg[11])), "INTCON", Integer.toBinaryString((reg.fReg[11+0x80]))));
 		
 	    for(int i=0; i<8; i++) {
 	    stacktable.getItems().set(i, new StackTable(i, reg.stack.getArray()[i]));
 	    }
 		
 	}
+
 	private void startInstructions() {
 		leser = new Einleser();
 		reg.status.set_PD(1);
 		reg.pc = 0;
 		leser.maxBefehle = 0;
+	    reg.fReg[1] = 0;
+		reg.fReg[5] = 0xFF;
+		reg.fReg[6] = 0xFF;
 	}
 
 	private static void configureFileChooser(final FileChooser fileChooser)

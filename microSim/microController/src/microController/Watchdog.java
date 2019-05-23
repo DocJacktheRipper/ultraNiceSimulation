@@ -15,6 +15,7 @@ class Watchdog {
 		if(counter >= 100000) {
 			System.out.println("ERROR: Deadlock occoured.\n"
 					+ "Please terminate Program.");
+			// TODO reset!!!
 		}
 	}
 	/**
