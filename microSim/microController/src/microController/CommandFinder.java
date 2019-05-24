@@ -126,10 +126,10 @@ public class CommandFinder implements Sim
 			alleBefehle.BSF(currentC);
 			break;
 		case 0x2:
-			alleBefehle.BTFSS(currentC);
+			alleBefehle.BTFSC(currentC);
 			break;
 		case 0x3:
-			alleBefehle.BTFSC(currentC);
+			alleBefehle.BTFSS(currentC);
 			break;
 		}
 	}
@@ -148,13 +148,11 @@ public class CommandFinder implements Sim
 			break;
 		// Clear
 		case 0x01:
-			if (currentC <= 0x7F) {
+			if ((currentC & 0x80) == 0) 
 				alleBefehle.CLRW();
-				break;
-			} else if (currentC > 0x7F) {
+			else
 				alleBefehle.CLRF(currentC);
-				break;
-			}
+			break;
 		case 0x2:
 			alleBefehle.SUBWF(currentC);
 			break;

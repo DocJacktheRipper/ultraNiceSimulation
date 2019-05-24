@@ -209,7 +209,6 @@ public class CommandList implements Sim
 	 * @param currentC
 	 */
 	public void RLF(int currentC)
-	
 	{
 		reg.countTMR0();
 		currentC = currentC & 0xFF;
@@ -217,7 +216,7 @@ public class CommandList implements Sim
 		int wert = acc.getValue(currentC);
 		wert = (wert << 1) | reg.status.getC();
 		reg.status.setC(wert >> 8);
-		acc.destinySave(currentC, wert);
+		acc.destinySave(currentC, wert & 0xFF);
 		
 		System.out.println("RLF");
 	}
@@ -271,7 +270,9 @@ public class CommandList implements Sim
 	public void BTFSC(int currentC)
 	{
 		reg.countTMR0();
-		if (acc.getBitPosition(currentC) == 0)
+		int wert = acc.getValue(currentC);
+		wert = (wert >> acc.getBitPosition(currentC)) & 1;
+		if ( wert == 0)
 			reg.pc++;
 		System.out.println("BTFSC");
 	}
@@ -279,7 +280,9 @@ public class CommandList implements Sim
 	public void BTFSS(int currentC)
 	{
 		reg.countTMR0();
-		if (acc.getBitPosition(currentC) == 1)
+		int wert = acc.getValue(currentC);
+		wert = (wert >> acc.getBitPosition(currentC)) & 1;
+		if (wert == 1)
 			reg.pc++;
 		System.out.println("BTFSS");
 	}

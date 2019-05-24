@@ -458,6 +458,7 @@ public class GUI extends Application implements Sim
 	    	stacktable.getItems().set(i, new StackTable(i, reg.stack.getArray()[i]));
 	    }
 	    
+	    // Toggle-Buttons for PORTA based on TRISA
 	    for(int i=0; i<toggleA.length; i++) {
 	    		if( ((reg.fReg[5]>>i)&1) == 1) {
 	    			toggleA[4-i].setSelected(true);
@@ -469,7 +470,18 @@ public class GUI extends Application implements Sim
     			} else
     				toggleA[4-i].setDisable(true);
 	    }
-		
+	    for(int i=0; i<toggleB.length; i++) {
+    		if( ((reg.fReg[6]>>i)&1) == 1) {
+    			toggleB[7-i].setSelected(true);
+    		} else {
+    			toggleB[7-i].setSelected(false);
+    		}
+    		if( ((reg.fReg[6+0x80]>>i)&1) == 1){
+				toggleB[7-i].setDisable(false);
+			} else
+				toggleB[7-i].setDisable(true);
+	    }
+  
 	}
 
 	private void startInstructions() {

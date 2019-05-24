@@ -10,27 +10,38 @@ class Operations implements Sim{
 	int indirect() {
 		return reg.fReg[4];
 	}
+	void synchrFSR(int currentC, int wert) {
+		reg.fReg[currentC & ~0x80] = wert;
+		reg.fReg[currentC | 0x80] = wert;
+	}
 	/**
 	 * Saves second parameter in direction chosen by first parameter.
 	 * @param currentC
 	 * @param wert
 	 */
-	
-	
 	void destinySave(int currentC, int wert) 
 	{
-		watchdog.count();
 		currentC = currentC & 0xFF;
 		
-		if(currentC == 0) { // Falsch gedacht???
-			reg.fReg[indirect()] = wert;
-		}
-		else {
-			if((currentC >> 7)==0) {
-				reg.wReg = wert;
-			} else {
+		if( (currentC & 0x7F) < 0x7) {
+			switch( currentC & 0x7F) {
+			case 0:
+				reg.fReg[indirect()] = wert;
+				return;
+			case 2:
+			case 3:
+			case 4:
+				synchrFSR(currentC, wert);
+				return;
+			default:
 				reg.fReg[getBank(currentC)] = wert;
+				return;
 			}
+		}
+		if((currentC >> 7)==0) {
+			reg.wReg = wert;
+		} else {
+			reg.fReg[currentC & 0x7F] = wert;
 		}
 	}
 	/**
@@ -39,20 +50,27 @@ class Operations implements Sim{
 	 * @return content of fReg at Position of currentC
 	 */
 	int getValue(int currentC) {
-		watchdog.count();
 		currentC = currentC & 0xFF;
 		
-		if(currentC == 0) {
-			currentC = indirect(); // Bisher noch ohne Rücksicht auf ind-Bank-Adressierung
+		if( (currentC & 0x7F) < 0x7) {
+			switch( currentC & 0x7F) {
+			case 0:
+				return reg.fReg[indirect()];
+			case 2:
+			case 3:
+			case 4:
+				return reg.fReg[currentC & 0x7F];
+			default:
+				return reg.fReg[getBank(currentC)];
+			}
 		}
-		//currentC = (reg.status.getRP0()<<7) | currentC;
+		//currentC = (reg.status.getRP0()<<7) | currentC; // W-reg?
 		currentC = getBank(currentC);
 		
-
-		return reg.fReg[currentC];
+		return reg.fReg[currentC & 0x7F];
 	}
+	
 	int getBank(int direction) {
-		watchdog.count();
 		if (reg.status.getRP0() == 0) {
 			return (direction & 0x7F); //Bank0
 		}
