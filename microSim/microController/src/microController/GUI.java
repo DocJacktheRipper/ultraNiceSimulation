@@ -8,6 +8,8 @@ import java.io.FileReader;
 import java.io.IOException;
 
 import javafx.application.Application;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -18,9 +20,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.TableView;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -80,6 +84,12 @@ public class GUI extends Application implements Sim
     TableColumn<SFR, String> sfr1 = new TableColumn<>("SFR");
     
     
+    RadioButton[] toggleA = new RadioButton[5];
+    RadioButton[] toggleB = new RadioButton[8];
+
+    
+    
+    
 	
 //----------------------------------Action---------------------------------------//
 	
@@ -134,9 +144,11 @@ public class GUI extends Application implements Sim
 //						for(int j=0; j<67; j++) {
 //							regtable.getItems().add(new FRegister(j,reg.fReg[j+7],j,reg.fReg[j+7+0x80]));
 //						}
-						for(int j=0xC; j<0x50; j++) {
+						for(int j=0xC; j<(0x50+0xC)/2; j++) {
 							//regtable.getItems().add(new FRegister(j,reg.fReg[j],j,reg.fReg[j+0x80]));
-							regtable.getItems().add(new FRegister(Integer.toHexString(j),Integer.toHexString(reg.fReg[j]), Integer.toHexString(j), Integer.toHexString(reg.fReg[j+0x80])) );
+
+							int k = j + ((0x50-0xC) / 2);
+							regtable.getItems().add(new FRegister(Integer.toHexString(j),Integer.toHexString(reg.fReg[j]), Integer.toHexString(k), Integer.toHexString(reg.fReg[k])) );
 						}
 						
 						sfr0.setCellFactory(TextFieldTableCell.forTableColumn());
@@ -234,10 +246,8 @@ public class GUI extends Application implements Sim
 					reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
 				}
 
-				//System.out.println(Integer.parseInt(sfr0.getCellData(0), 2));
-
-				
 			}
+			
 		});
 		sfr1.setOnEditCommit(new EventHandler<TableColumn.CellEditEvent<SFR,String>>() {
 			@Override
@@ -246,22 +256,64 @@ public class GUI extends Application implements Sim
 				reg.fReg[t.getTablePosition().getRow()+0x80+1] = Integer.parseInt(t.getNewValue(),2);
 
 				//System.out.println(Integer.parseInt(sfr0.getCellData(0), 2));
-				
+
 			}
 		});
+		
+		
+//		toggleA[0].selectedProperty().addListener(new ChangeListener<Boolean>() {
+//		    @Override
+//		    public void changed(ObservableValue<? extends Boolean> obs, Boolean wasPreviouslySelected, Boolean isNowSelected) {
+//		        if (isNowSelected) { 
+//		            
+//		        	
+//		        	
+//		        } else {
+//		        	
+//		            
+//		        	
+//		        }
+//		    }
+//		});
 		
 		lst.setOnMouseClicked(null);
 		
 //-----------------------------Bauen-------------------------------------//		
 
+		
+		for(int i=0; i<toggleA.length; i++) {
+			toggleA[i] = cheatToggle(toggleA.length - i -1, 5);
+			
+		}
+		for(int i=0; i<toggleB.length; i++) {
+			toggleB[i] = cheatToggle(toggleB.length - i -1, 6); 
+		}
+		
 		BorderPane root = new BorderPane();
 		HBox unten = new HBox();
 		VBox controls = new VBox();
 		VBox register = new VBox();
         VBox conandreg = new VBox();
         VBox fregister = new VBox();
+        VBox oben = new VBox();
+        HBox toggles = new HBox();
+        GridPane toggleBoxA = new GridPane();
+        GridPane toggleBoxB = new GridPane();
+
+		
+		for(int i=0; i<5; i++) {
+			toggleBoxA.add(toggleA[i], i+1, 0);
+			toggleBoxA.add(new Label(Integer.toString(i)), 5-i, 1);
+		}
+		for(int i=0; i<8; i++) {
+			toggleBoxB.add(toggleB[i], i+1, 0);
+			toggleBoxB.add(new Label(Integer.toString(i)), 8-i, 1);
+		}
 		
 		
+
+		toggles.getChildren().addAll(toggleBoxA, toggleBoxB);
+		oben.getChildren().addAll(filebutton, toggles);
 		controls.getChildren().addAll(run, step, reset);
 		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit, stacktable);
 		conandreg.getChildren().addAll(controls, register);
@@ -271,7 +323,7 @@ public class GUI extends Application implements Sim
 		unten.getChildren().add(conandreg);
 		unten.getChildren().add(fregister);
 	    root.setBottom(unten);
-		root.setTop(filebutton);
+		root.setTop(oben);
 		
 
 		
@@ -340,6 +392,10 @@ public class GUI extends Application implements Sim
 		reset.setText("Reset");
 		
 		
+		//GridPane.setMargin(toggleB[0], new Insets(0, 0, 0, 50));
+//		GridPane.setMargin(labelsB[0], new Insets(0, 0, 0, 50));
+		VBox.setMargin(filebutton, new Insets(0,0,15,0));
+		HBox.setMargin(toggleBoxA, new Insets(0,50,0,10));
 		HBox.setMargin(lst, new Insets(10, 10, 10, 10));
 		VBox.setMargin(run, new Insets(1, 100, 1, 10));
 		VBox.setMargin(step, new Insets(10, 1, 1, 10));
@@ -350,10 +406,28 @@ public class GUI extends Application implements Sim
 		primaryStage.show();
 	}
 	/*----------------------------------------------------------------------------*/
-
 	
 	
-	
+	private RadioButton cheatToggle(int i, int direction) {
+		RadioButton b = new RadioButton();
+		
+		b.setOnAction(e -> {
+				if(b.isSelected()) {
+					int wert = reg.fReg[direction];
+					
+					// Shift to position
+					// to set at position
+					reg.fReg[direction] = wert | (1 << i);
+					refreshReg();
+					
+				} else {
+					int wert = reg.fReg[direction];
+					reg.fReg[direction] = wert & ~(1 << i);
+					refreshReg();
+				}
+		});
+		return b;
+	}
 	//------------------------- general Methods ---------------------------------//
 	private void refreshReg() {
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
@@ -363,10 +437,9 @@ public class GUI extends Application implements Sim
 		Z.setText("Z:	" +  reg.status.getZ());
 		RP0_bit.setText("RP0:	"+ reg.status.getRP0());
 		
-		for(int j=0xC; j<0x50; j++) {
-			//regtable.getItems().add(new FRegister(j,reg.fReg[j+5],j,reg.fReg[j+5+0x80]));
-			regtable.getItems().set(j-0xC, new FRegister(Integer.toHexString(j),Integer.toHexString(reg.fReg[j]), Integer.toHexString(j), Integer.toHexString(reg.fReg[j+0x80])) );
-			//regtable.getItems().set(j-0xC, new FRegister(j, reg.fReg[j], j, reg.fReg[j+0x80]) );
+		for(int j=0xC; j<(0x50+0xC)/2; j++) {
+			int k = j + ((0x50-0xC) / 2) ;
+			regtable.getItems().set(j-0xC, new FRegister(Integer.toHexString(j),Integer.toHexString(reg.fReg[j]), Integer.toHexString(k), Integer.toHexString(reg.fReg[k])) );
 		}
 		
 		sfr.getItems().set(0, new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[1+0x80])));
@@ -382,7 +455,19 @@ public class GUI extends Application implements Sim
 	    sfr.getItems().set(10, new SFR("INTCON", Integer.toBinaryString((reg.fReg[11])), "INTCON", Integer.toBinaryString((reg.fReg[11+0x80]))));
 		
 	    for(int i=0; i<8; i++) {
-	    stacktable.getItems().set(i, new StackTable(i, reg.stack.getArray()[i]));
+	    	stacktable.getItems().set(i, new StackTable(i, reg.stack.getArray()[i]));
+	    }
+	    
+	    for(int i=0; i<toggleA.length; i++) {
+	    		if( ((reg.fReg[5]>>i)&1) == 1) {
+	    			toggleA[4-i].setSelected(true);
+	    		} else {
+	    			toggleA[4-i].setSelected(false);
+	    		}
+	    		if( ((reg.fReg[5+0x80]>>i)&1) == 1){
+    				toggleA[4-i].setDisable(false);
+    			} else
+    				toggleA[4-i].setDisable(true);
 	    }
 		
 	}
@@ -393,8 +478,8 @@ public class GUI extends Application implements Sim
 		reg.pc = 0;
 		leser.maxBefehle = 0;
 	    reg.fReg[1] = 0;
-		reg.fReg[5] = 0xFF;
-		reg.fReg[6] = 0xFF;
+		reg.fReg[5+0x80] = 0xFF;
+		reg.fReg[6+0x80] = 0xFF;
 	}
 
 	private static void configureFileChooser(final FileChooser fileChooser)

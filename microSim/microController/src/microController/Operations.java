@@ -156,9 +156,10 @@ class Operations implements Sim{
 		watchdog.count();
 		
 		int bit = 1;
-		for (int i=0; i < getBitPosition(currentC); i++) {
-			bit = bit << 1;
-		}
+		bit = bit << getBitPosition(currentC);
+//		for (int i=0; i < getBitPosition(currentC); i++) {
+//			bit = bit << 1;
+//		}
 		return bit;
 	}
 }
