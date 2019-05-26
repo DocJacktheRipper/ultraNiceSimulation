@@ -175,6 +175,17 @@ public class GUI extends Application implements Sim
 						
 						leser.werte(AssemblerText.toString());
 						
+						run.setDisable(false);
+						step.setDisable(false);
+						reset.setDisable(false);
+						
+						for(int i=0; i<toggleA.length;i++) {
+							toggleA[i].setDisable(false);
+						}
+						for(int i=0; i<toggleB.length;i++) {
+							toggleB[i].setDisable(false);
+						}
+						
 					} catch (IOException e1) {
 						e1.printStackTrace();
 						System.out.println("Datei konnte nicht verarbeitet werden.");
@@ -391,6 +402,18 @@ public class GUI extends Application implements Sim
 		reset.setMinWidth(100);
 		reset.setText("Reset");
 		
+		run.setDisable(true);
+		step.setDisable(true);
+		reset.setDisable(true);
+		
+		for(int i=0; i<toggleA.length;i++) {
+			toggleA[i].setDisable(true);
+		}
+		for(int i=0; i<toggleB.length;i++) {
+			toggleB[i].setDisable(true);
+		}
+		
+		
 		
 		//GridPane.setMargin(toggleB[0], new Insets(0, 0, 0, 50));
 //		GridPane.setMargin(labelsB[0], new Insets(0, 0, 0, 50));
@@ -492,6 +515,7 @@ public class GUI extends Application implements Sim
 	    reg.fReg[1] = 0;
 		reg.fReg[5+0x80] = 0xFF;
 		reg.fReg[6+0x80] = 0xFF;
+
 	}
 
 	private static void configureFileChooser(final FileChooser fileChooser)
