@@ -15,4 +15,5 @@ public interface Sim
 	Register reg = new Register();
 	
 	CommandFinder decoder = new CommandFinder();
+	CommandList alleBefehle = new CommandList();
 }

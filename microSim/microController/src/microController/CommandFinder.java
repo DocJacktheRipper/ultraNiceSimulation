@@ -2,7 +2,6 @@ package microController;
 
 public class CommandFinder implements Sim
 {
-	CommandList alleBefehle = new CommandList();
 
 	int[] programmBefehle;
 
@@ -18,7 +17,6 @@ public class CommandFinder implements Sim
 	 */
 	public void befehlsaufruf(int i)
 	{
-		
 		first2Bits(i);
 		reg.pc++;
 	}

@@ -6,8 +6,6 @@ public class Register{
 
 	public int wReg = 0;
 	
-//	public int[] stack = new int[8];
-//	public static int stackPointer = 0;
 	public ArrayStack stack = new ArrayStack();
 	
 	public int[] fReg = new int[256];
@@ -20,4 +18,39 @@ public class Register{
 	
 	public int pc;
 	
+	public void pcInc() {
+		fReg[2]++;
+		fReg[2+0x80]++;
+		if(fReg[2] > 0xFF) {
+			fReg[0xa]++;
+			fReg[0x8a]++;
+			
+			fReg[2] = 0;
+			fReg[0x82] = 0;
+		}
+	}
+	
+	public void pcDec() {
+		fReg[2]--;
+		fReg[2+0x80]--;
+		if(fReg[2] < 0) {
+			if(fReg[0xa] > 0) {
+				fReg[0xa]--;
+				fReg[0x8a]--;
+			}
+			fReg[2] = 0xFF;
+			fReg[0x82] = 0xFF;
+		}
+	}
+	
+	public void pcReset() {
+		fReg[2] = 0;
+		fReg[2+0x80] = 0;
+		fReg[0xa] = 0;
+		fReg[0x8a] = 0;
+	}
+	
+	public int getPC() {
+		return fReg[3] + (fReg[0xa] << 8);
+	}
 }

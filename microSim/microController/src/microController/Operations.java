@@ -84,31 +84,21 @@ class Operations implements Sim{
 	 * @param wert Summand 2
 	 * @return Summe von summand und wert
 	 */
-	int addiere(int summand, int wert) {
-		
-		
+	int addiere(int summand, int wert) 
+	{		
 		wert = addHex1(summand, wert) + addHex2(summand, wert);
 		if (wert > 255) {
 			wert = wert & 0xFF;
 		}
-		// TODO überprüfe ob richtig gerechnet wird //
-//		wert = summand + wert;
-//		if (wert > 255) {
-//			// Set bit 0(Carry) of status-reg to "1" to signal an overflow
-//			reg.status.setC(1);
-//			//wert = wert - 0xFF;
-//			wert = wert & 0xFF;
-//		} else {
-//			reg.status.setC(0);
-//		}
+		
 		if(wert == 0) {
 			reg.status.setZ(1);
 		} else
 			reg.status.setZ(0);
 		return wert;
 	}
-	private int addHex1(int sum1, int sum2) {
-		
+	private int addHex1(int sum1, int sum2) 
+	{
 		sum1 = (sum1 & 0x0F) + (sum2 & 0x0F);
 		if(sum1 - 0x0F > 0)
 			reg.status.setDC(1);
@@ -116,9 +106,9 @@ class Operations implements Sim{
 			reg.status.setDC(0);
 		return sum1;
 	}
-	private int addHex2(int sum1, int sum2) {
-		
-		sum1 = (sum1 & 0xF0) + (sum2 & 0xF0);
+	private int addHex2(int sum1, int sum2) 
+	{	
+		sum1 = (sum1 & 0xF0) + (sum2 & 0xF0) + (reg.status.getDC() << 4);
 		if(sum1 - 0xF0 > 0) 
 			reg.status.setC(1);
 		else 
