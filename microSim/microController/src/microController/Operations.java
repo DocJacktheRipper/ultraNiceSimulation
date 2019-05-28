@@ -170,14 +170,17 @@ class Operations implements Sim{
 	 * @param currentC the Command to declare where to find the Bit
 	 * @return a value with only one "1" in binary code
 	 */
-	int shiftToPosition(int currentC) {
-		
-		
+	int shiftToPosition(int currentC) {	
 		int bit = 1;
 		bit = bit << getBitPosition(currentC);
 //		for (int i=0; i < getBitPosition(currentC); i++) {
 //			bit = bit << 1;
 //		}
 		return bit;
+	}
+	
+	void timer() {
+		reg.timer0.countTMR0();
+		reg.watchdog.count();
 	}
 }

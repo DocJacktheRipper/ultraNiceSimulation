@@ -9,18 +9,6 @@ class Watchdog extends Thread implements Sim {
 		counter = 0;
 	}
 	
-	public void run()
-	{
-		while(true) {
-			try {
-				count();
-				sleep(1);
-			} catch (InterruptedException e) {
-				e.printStackTrace();
-			}
-		}
-	}
-	
 	void setPrescaler() {
 		if ((reg.fReg[0x81]&0x8) == 0x8) {
 			prescaler = 1;
@@ -32,7 +20,7 @@ class Watchdog extends Thread implements Sim {
 	/**
 	 * Increments Watchdog-Counter. When reached certain point, throws error-message
 	 */
-	private void count() {
+	void count() {
 		counter++;
 		if (counter%prescaler == 0) {
 			time++;
@@ -63,4 +51,5 @@ class Watchdog extends Thread implements Sim {
 	public void resetWD() {
 		time = 0;
 	}
+	
 }

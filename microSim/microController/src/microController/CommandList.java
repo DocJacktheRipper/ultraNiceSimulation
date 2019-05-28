@@ -13,7 +13,7 @@ public class CommandList implements Sim
 	//---------------- LW - Operations, direct Value --------------------//
 	public void ADDLW(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		int wert = reg.wReg;
 		
@@ -25,7 +25,7 @@ public class CommandList implements Sim
 	/** Subtract W from Value currentC and save in W**/
 	public void SUBLW(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		
 		int wert = reg.wReg;
@@ -42,25 +42,25 @@ public class CommandList implements Sim
 	}
 	public void MOVLW(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.wReg = currentC;
 		System.out.println("MOVLW");
 	}
 	public void IORLW(int currentC) {
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.wReg = reg.wReg | currentC;
 		System.out.println("IORLW");
 	}
 	public void XORLW(int currentC) {
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.wReg = reg.wReg ^ currentC;
 		System.out.println("XORLW");
 	}
 	public void ANDLW(int currentC) {
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.wReg = reg.wReg & currentC;
 		System.out.println("ANDLW");
@@ -72,7 +72,7 @@ public class CommandList implements Sim
 	 */
 	public void ADDWF(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		
 		int wert = acc.addiere(reg.wReg, acc.getValue(currentC));
@@ -85,7 +85,7 @@ public class CommandList implements Sim
 	/** subtract W register from value of f-reg**/
 	public void SUBWF(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		int f = acc.getBank(currentC);
 				
@@ -103,14 +103,14 @@ public class CommandList implements Sim
 		System.out.println("SUBWF");
 	}
 	public void MOVWF(int currentC) {
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.fReg[acc.getBank(currentC)] = reg.wReg;
 		System.out.println("MOVWF");
 	}
 	/** AND the W register with register 'f'. **/
 	public void ANDWF(int currentC) {
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		int wert = reg.wReg & acc.getValue(currentC);
 		acc.destinySave(currentC, wert);
@@ -118,14 +118,14 @@ public class CommandList implements Sim
 	}
 	/** Inclusive OR W with f **/
 	public void IORWF(int currentC) {
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		int wert = reg.wReg | acc.getValue(currentC);
 		acc.destinySave(currentC, wert);
 		System.out.println("IORLW");
 	}
 	public void XORWF(int currentC) {
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		int wert = reg.wReg ^ acc.getValue(currentC);
 		acc.destinySave(currentC, wert);
@@ -139,7 +139,7 @@ public class CommandList implements Sim
 		reg.stack.push(reg.pc);
 		reg.pc = currentC & 0x7FF;
 		reg.pc--;
-		reg.timer0.countTMR0();
+		acc.timer();
 	}
 	
 	public void GOTO(int currentC)
@@ -147,14 +147,14 @@ public class CommandList implements Sim
 		reg.pc = (currentC & 0x7FF);
 		System.out.println("GOTO");
 		reg.pc--;
-		reg.timer0.countTMR0();
+		acc.timer();
 	}
 
 	
 	//------------------ Decrement and Increment --------------//
 	public void DECFSZ(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		
 		int wert = acc.getValue(currentC);
@@ -167,7 +167,7 @@ public class CommandList implements Sim
 	} 
 	public void DECF(int currentC) 
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		
 		int wert = acc.getValue(currentC);
@@ -179,7 +179,7 @@ public class CommandList implements Sim
 
 	public void INCFSZ(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		
 		int wert = acc.getValue(currentC);
@@ -192,7 +192,7 @@ public class CommandList implements Sim
 	}
 	public void INCF(int currentC) 
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		
 		System.out.println("INCF");
@@ -210,7 +210,7 @@ public class CommandList implements Sim
 	 */
 	public void RLF(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		
 		int wert = acc.getValue(currentC);
@@ -226,7 +226,7 @@ public class CommandList implements Sim
 	 */
 	public void RRF(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0xFF;
 		
 		int wert = acc.getValue(currentC);
@@ -243,7 +243,7 @@ public class CommandList implements Sim
 	/** Bit Set F - set Bit at given Position to 1 **/
 	public void BSF(int currentC)
 	{	
-		reg.timer0.countTMR0();
+		acc.timer();
 		int wert = acc.getValue(currentC);
 		
 		// Shift to position
@@ -256,7 +256,7 @@ public class CommandList implements Sim
 	/** Bit Clear F - set Bit at given Position to 0 **/
 	public void BCF(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		int wert = acc.getValue(currentC);
 		
 		// Shift to position and invert 
@@ -269,7 +269,7 @@ public class CommandList implements Sim
 	/** Bit Test f, Skip if Clear. Skip next Command if this bit is 0. **/
 	public void BTFSC(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		int wert = acc.getValue(currentC);
 		wert = (wert >> acc.getBitPosition(currentC)) & 1;
 		if ( wert == 0)
@@ -279,7 +279,7 @@ public class CommandList implements Sim
 	/** Bit  Skip if Set. Skip next Command if this bit is 1. **/
 	public void BTFSS(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		int wert = acc.getValue(currentC);
 		wert = (wert >> acc.getBitPosition(currentC)) & 1;
 		if (wert == 1)
@@ -290,7 +290,7 @@ public class CommandList implements Sim
 	//---------------- Reset / Clear ---------------//
 	public void CLRF(int currentC)
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		currentC = currentC & 0x7F;
 		reg.fReg[acc.getBank(currentC)] = 0;
 		reg.status.setZ(1);
@@ -298,7 +298,7 @@ public class CommandList implements Sim
 	}
 	public void CLRW()
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		reg.wReg = 0;
 		reg.status.setZ(1);
 		System.out.println("CLRW");
@@ -307,14 +307,14 @@ public class CommandList implements Sim
 	//------------------ Return -------------------//
 	public void RETLW(int currentC) 
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		System.out.println("RETLW");
 		MOVLW(currentC);
 		reg.pc = reg.stack.pop();
 	}
 	public void RETURN() 
 	{
-		reg.timer0.countTMR0();
+		acc.timer();
 		System.out.println("RETURN");
 		reg.pc = reg.stack.pop();
 	}
@@ -323,14 +323,14 @@ public class CommandList implements Sim
 		/** Sleep for 5ms **/
 		public void SLEEP()
 		{
-			((Watchdog) watchdog).resetWD();
+			reg.watchdog.resetWD();
 			
 			System.out.println("SLEEP");
 		}
 		//-------------------------------  --------------------//
 		public void MOVF(int currentC)
 		{
-			reg.timer0.countTMR0();
+			acc.timer();
 			currentC = currentC & 0xFF;
 			
 			int wert = acc.getBank(currentC);
@@ -341,7 +341,7 @@ public class CommandList implements Sim
 		}
 		/** Complement F **/
 		public void COMF(int currentC) {
-			reg.timer0.countTMR0();
+			acc.timer();
 			currentC = currentC & 0xFF;
 			
 			int wert = ~ acc.getValue(currentC);
@@ -351,7 +351,7 @@ public class CommandList implements Sim
 		}
 
 		public void SWAPF(int currentC) {
-			reg.timer0.countTMR0();
+			acc.timer();
 			currentC = currentC & 0xFF;
 			int wert = acc.getValue(currentC);
 			

@@ -126,11 +126,9 @@ public class GUI extends Application implements Sim
 						String line;
 						while ((line = buffer.readLine()) != null) 
 						{
-							//lst.getItems().add(line);
 							int nextIndex = lst.getSelectionModel().getSelectedIndex() + 1;
 					        lst.getItems().add(nextIndex, new LstLine(line, new RadioButton()));
 					        lst.getSelectionModel().select(nextIndex);
-
 						}
 
 						for(int j = 0; j < lst.getItems().size(); j++) 
@@ -148,7 +146,6 @@ public class GUI extends Application implements Sim
 							int k = j + ((0x50-0xC) / 2);
 							regtable.getItems().add(new FRegister(Integer.toHexString(j),Integer.toHexString(reg.fReg[j]), Integer.toHexString(k), Integer.toHexString(reg.fReg[k])) );
 						}
-						
 						
 						leser.werte(AssemblerText.toString());
 						
@@ -176,20 +173,12 @@ public class GUI extends Application implements Sim
 			public void handle(final ActionEvent e)
 			{
 				running = !running;
-				watchdog.notify();
 				while (!breakpoints.getCellData(zeilen[reg.pc]).isSelected() && running) {
 					decoder.befehlsaufruf(reg.pc);
 					lst.requestFocus();
 					lst.getSelectionModel().select(zeilen[reg.pc]);
 				}
-				try {
-					watchdog.wait();
-				} catch (InterruptedException e1) {
-					e1.printStackTrace();
-				}
-				if (!running) {
-					run.setText("STOP!");
-				}
+				
 				refreshReg();
 			}
 		});
@@ -213,10 +202,6 @@ public class GUI extends Application implements Sim
 			    reg.pc = 0;
 			    reg.wReg = 0;
 			    leser.maxBefehle = 0;
-			    
-//			    for(int i=0; i<256;i++) {
-//			    	reg.fReg[i] = 0;
-//			    }
 			    
 			    reg.status.set_PD(1);
 			    
@@ -255,22 +240,6 @@ public class GUI extends Application implements Sim
 				refreshReg();
 			}
 		});
-		
-		
-//		toggleA[0].selectedProperty().addListener(new ChangeListener<Boolean>() {
-//		    @Override
-//		    public void changed(ObservableValue<? extends Boolean> obs, Boolean wasPreviouslySelected, Boolean isNowSelected) {
-//		        if (isNowSelected) { 
-//		            
-//		        	
-//		        	
-//		        } else {
-//		        	
-//		            
-//		        	
-//		        }
-//		    }
-//		});
 		
 		lst.setOnMouseClicked(null);
 		
@@ -455,7 +424,7 @@ public class GUI extends Application implements Sim
 		
 	    // Set Prescaler of Timer0 or Watchdog
 	    reg.timer0.setPrescaler();
-	    ((Watchdog) watchdog).setPrescaler();
+	    reg.watchdog.setPrescaler();
 	    
 	    for(int i=0; i<8; i++) {
 	    	stacktable.getItems().set(i, new StackTable(i, reg.stack.getArray()[i]));
@@ -506,17 +475,11 @@ public class GUI extends Application implements Sim
 		});
 		return b;
 	}
+
 	private void firstInitilize() 
 	{
 		initialized = true;
 		leser = new Einleser();
-		watchdog.start();
-		try {
-			watchdog.wait();
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-			System.out.println("Watchdog Problem");
-		}
 		
 		sfr0.setCellFactory(TextFieldTableCell.forTableColumn());
 		sfr1.setCellFactory(TextFieldTableCell.forTableColumn());
@@ -538,6 +501,8 @@ public class GUI extends Application implements Sim
 	    for(int i=0; i<8; i++) {
 	    stacktable.getItems().add(new StackTable(i, reg.stack.getArray()[i]));
 	    }
+	    
+	    startInstructions();
 	}
 	
 	private static void configureFileChooser(final FileChooser fileChooser)

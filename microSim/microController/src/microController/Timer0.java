@@ -21,10 +21,7 @@ public class Timer0 implements Sim
 	
 	void setPrescaler() {
 		if ((reg.fReg[0x81]&0x8) == 0) {
-			prescaler = 2;
-			for(int i=0; i < (reg.fReg[0x81]&7); i++) {
-				prescaler *= 2;
-			}
+			prescaler = 2 << (reg.fReg[0x81]&7);
 		} else
 			prescaler = 1;
 	}
