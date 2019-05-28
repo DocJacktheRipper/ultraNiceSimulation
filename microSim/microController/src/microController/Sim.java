@@ -13,11 +13,7 @@ public interface Sim
 	public static int[] zeilen = new int [100]; 
 
 	
-
-	
-	
-
-	Watchdog watchdog = new Watchdog();
+	Thread watchdog = new Watchdog();
 	
 	Register reg = new Register();
 	

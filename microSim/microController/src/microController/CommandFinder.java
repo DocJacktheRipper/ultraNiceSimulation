@@ -63,35 +63,36 @@ public class CommandFinder implements Sim
 	{
 		int temp = currentC >> 8;
 		temp = temp & 0x0F;
-
-		if ((temp & 0xE) == 0xE) {
-			alleBefehle.ADDLW(currentC);
-			return;
-		}
-		if ((temp & 0xC) == 0xC) {
-			alleBefehle.SUBLW(currentC);
-			return;
-		}
+		
 		if ((temp & 0xC) == 0x0) {
 			alleBefehle.MOVLW(currentC);
-			return;
-		}
-		if ((temp & 0xF) == 0x9) {
-			alleBefehle.ANDLW(currentC);
-			return;
-		}
-		if ((temp & 0xF) == 0x8) {
-			alleBefehle.IORLW(currentC);
-			return;
-		}
-		if ((temp & 0xF) == 0xA) {
-			alleBefehle.XORLW(currentC);
 			return;
 		}
 		if ((temp & 0xC) == 0x4) {
 			alleBefehle.RETLW(currentC);
 			return;
 		}
+		if ((temp & 0xF) == 0x8) {
+			alleBefehle.IORLW(currentC);
+			return;
+		}
+		if ((temp & 0xF) == 0x9) {
+			alleBefehle.ANDLW(currentC);
+			return;
+		}
+		if ((temp & 0xF) == 0xA) {
+			alleBefehle.XORLW(currentC);
+			return;
+		}
+		if ((temp & 0xC) == 0xC) {
+			alleBefehle.SUBLW(currentC);
+			return;
+		}
+		if ((temp & 0xE) == 0xE) {
+			alleBefehle.ADDLW(currentC);
+			return;
+		}
+		
 		System.out.println("Noch nicht implementiert.");
 	}
 
@@ -190,7 +191,7 @@ public class CommandFinder implements Sim
 			alleBefehle.RLF(currentC);
 			break;
 		case 0xE:
-			System.out.println("Swap nibbles in f");
+			alleBefehle.SWAPF(currentC);
 			break;
 		case 0xF:
 			alleBefehle.INCFSZ(currentC);

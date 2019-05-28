@@ -85,7 +85,7 @@ class Operations implements Sim{
 	 * @return Summe von summand und wert
 	 */
 	int addiere(int summand, int wert) {
-		watchdog.count();
+		
 		
 		wert = addHex1(summand, wert) + addHex2(summand, wert);
 		if (wert > 255) {
@@ -108,7 +108,7 @@ class Operations implements Sim{
 		return wert;
 	}
 	private int addHex1(int sum1, int sum2) {
-		watchdog.count();
+		
 		sum1 = (sum1 & 0x0F) + (sum2 & 0x0F);
 		if(sum1 - 0x0F > 0)
 			reg.status.setDC(1);
@@ -117,7 +117,7 @@ class Operations implements Sim{
 		return sum1;
 	}
 	private int addHex2(int sum1, int sum2) {
-		watchdog.count();
+		
 		sum1 = (sum1 & 0xF0) + (sum2 & 0xF0);
 		if(sum1 - 0xF0 > 0) 
 			reg.status.setC(1);
@@ -135,7 +135,7 @@ class Operations implements Sim{
 	 * @return decrement or 0
 	 */
 	int increment(int wert) {
-		watchdog.count();
+		
 		wert++;
 		if(wert == 255)
 			wert = 0;
@@ -149,7 +149,7 @@ class Operations implements Sim{
 	 * @return decrement or 255
 	 */
 	int decrement(int wert) {
-		watchdog.count();
+		
 		wert--;
 		if(wert<0) 
 			wert=255;
@@ -171,7 +171,7 @@ class Operations implements Sim{
 	 * @return a value with only one "1" in binary code
 	 */
 	int shiftToPosition(int currentC) {
-		watchdog.count();
+		
 		
 		int bit = 1;
 		bit = bit << getBitPosition(currentC);
