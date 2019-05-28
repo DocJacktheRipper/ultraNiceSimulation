@@ -135,19 +135,19 @@ public class CommandList implements Sim
 	//--------------------------- CALL and GOTO ------------------------//
 	public void CALL(int currentC)
 	{
-		System.out.println("CALL");
-		reg.stack.push(reg.pc);
-		reg.pc = currentC & 0x7FF;
-		reg.pc--;
 		acc.timer();
+		System.out.println("CALL");
+		reg.stack.push(reg.getPC()+1);
+		
+		reg.setPC(currentC & 0x7FF);
 	}
 	
 	public void GOTO(int currentC)
 	{
-		reg.pc = (currentC & 0x7FF);
-		System.out.println("GOTO");
-		reg.pc--;
 		acc.timer();
+		reg.setPC(currentC & 0x7FF);
+// TODO !!! PROGRAMMZÄHLER
+		System.out.println("GOTO");
 	}
 
 	
@@ -161,7 +161,7 @@ public class CommandList implements Sim
 		wert = acc.decrement(wert);
 		acc.destinySave(currentC, wert);
 		if(wert == 0) 
-			reg.pc++;
+			reg.pcInc();
 		
 		System.out.println("DECFSZ");
 	} 
@@ -186,7 +186,7 @@ public class CommandList implements Sim
 		wert = acc.increment(wert);
 		acc.destinySave(currentC, wert);
 		if(wert == 0) 
-			reg.pc++;
+			reg.pcInc();
 		
 		System.out.println("INCFSZ");
 	}
@@ -273,7 +273,7 @@ public class CommandList implements Sim
 		int wert = acc.getValue(currentC);
 		wert = (wert >> acc.getBitPosition(currentC)) & 1;
 		if ( wert == 0)
-			reg.pc++;
+			reg.pcInc();
 		System.out.println("BTFSC");
 	}
 	/** Bit  Skip if Set. Skip next Command if this bit is 1. **/
@@ -283,7 +283,7 @@ public class CommandList implements Sim
 		int wert = acc.getValue(currentC);
 		wert = (wert >> acc.getBitPosition(currentC)) & 1;
 		if (wert == 1)
-			reg.pc++;
+			reg.pcInc();
 		System.out.println("BTFSS");
 	}
 	
@@ -308,21 +308,25 @@ public class CommandList implements Sim
 	public void RETLW(int currentC) 
 	{
 		acc.timer();
+		reg.wReg = currentC & 0xFF;
+		reg.setPC(reg.stack.pop());
+		reg.pcDec();
+
 		System.out.println("RETLW");
-		MOVLW(currentC);
-		reg.pc = reg.stack.pop();
 	}
 	public void RETURN() 
 	{
 		acc.timer();
 		System.out.println("RETURN");
-		reg.pc = reg.stack.pop();
+		reg.setPC(reg.stack.pop());
+		reg.pcDec();
 	}
 
 	//------------------- Divers ----------------//
 		/** Sleep for 5ms **/
 		public void SLEEP()
 		{
+			acc.timer();
 			reg.watchdog.resetWD();
 			
 			System.out.println("SLEEP");
@@ -360,5 +364,25 @@ public class CommandList implements Sim
 			wert = (swap1 << 4) | wert;
 			
 			acc.destinySave(currentC, wert);
+		}
+
+		public void CLRWDT() {
+			acc.timer();
+			
+			reg.watchdog.resetWD();
+			reg.status.set_TO(1);
+			reg.status.set_PD(1);
+			
+			System.out.println("CLRWDT");
+		}
+
+		public void NOP() {
+			acc.timer();
+			System.out.println("NOP");
+		}
+
+		public void RETFIE() {
+			acc.timer();
+			System.out.println("RETFIE");
 		}
 }

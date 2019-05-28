@@ -51,9 +51,7 @@ class Watchdog extends Thread implements Sim {
 		reg.fReg[6+0x80] = 0xFF;
 		reg.fReg[1+0x80] = 0xFF;
 		
-		reg.pc = 0;
-		
-		reg.pc = 0;
+		reg.pcReset();
 	}
 	
 	public void resetWD() {
@@ -92,7 +90,7 @@ class Watchdog extends Thread implements Sim {
 		reg.fReg[6+0x80] = 0xFF;
 		reg.fReg[1+0x80] = 0xFF;
 		
-		reg.pc = 0;
+		reg.pcReset();
 	}
 	
 }

@@ -18,7 +18,6 @@ public class CommandFinder implements Sim
 	public void befehlsaufruf(int i)
 	{
 		first2Bits(i);
-		reg.pc++;
 	}
 
 	/**
@@ -82,7 +81,7 @@ public class CommandFinder implements Sim
 			alleBefehle.XORLW(currentC);
 			return;
 		}
-		if ((temp & 0xC) == 0xC) {
+		if ((temp & 0xE) == 0xC) {
 			alleBefehle.SUBLW(currentC);
 			return;
 		}
@@ -209,17 +208,17 @@ public class CommandFinder implements Sim
 			return;
 		}
 		if( (currentC & 0x64) == 0x64) {
-			System.out.println("CLRWDT");
+			alleBefehle.CLRWDT();
 			return;
 		}
 		if( (currentC & 0x9) == 0x9) {
-			System.out.println("RETFIE");
+			alleBefehle.RETFIE();
 			return;
 		}
 		if( (currentC & 0x8) == 0x8) {
 			alleBefehle.RETURN();
 			return;
 		}
-		System.out.println("NOP");
+		alleBefehle.NOP();
 	}
 }

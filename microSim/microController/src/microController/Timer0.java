@@ -12,7 +12,8 @@ public class Timer0 implements Sim
 		if (counter % prescaler == 0) {
 			reg.fReg[1]++;
 			if(reg.fReg[1] == 256) {
-				GUI.breakpoints.getCellData(Sim.zeilen[Sim.reg.pc+1]).setSelected(true);
+				reg.pcInc();
+				GUI.breakpoints.getCellData(zeilen[reg.getPC()]).setSelected(true);
 				reg.fReg[1]=0;
 			}
 		}

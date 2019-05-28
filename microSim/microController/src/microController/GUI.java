@@ -124,15 +124,13 @@ public class GUI extends Application implements Sim
 					}
 					try {
 						String line;
-						while ((line = buffer.readLine()) != null) 
-						{
+						while ((line = buffer.readLine()) != null) {
 							int nextIndex = lst.getSelectionModel().getSelectedIndex() + 1;
 					        lst.getItems().add(nextIndex, new LstLine(line, new RadioButton()));
 					        lst.getSelectionModel().select(nextIndex);
 						}
 
-						for(int j = 0; j < lst.getItems().size(); j++) 
-						{
+						for(int j = 0; j < lst.getItems().size(); j++) {
 							if(lines.getCellData(j).substring(0, 1).equals("0")) {
 								lst.requestFocus();
 								lst.getSelectionModel().select(j);
@@ -173,10 +171,10 @@ public class GUI extends Application implements Sim
 			public void handle(final ActionEvent e)
 			{
 				running = !running;
-				while (!breakpoints.getCellData(zeilen[reg.pc]).isSelected() && running) {
-					decoder.befehlsaufruf(reg.pc);
+				while (!breakpoints.getCellData(zeilen[reg.getPC()]).isSelected() && running) {
+					decoder.befehlsaufruf(reg.getPC());
 					lst.requestFocus();
-					lst.getSelectionModel().select(zeilen[reg.pc]);
+					lst.getSelectionModel().select(zeilen[reg.getPC()]);
 				}
 				
 				refreshReg();
@@ -187,10 +185,11 @@ public class GUI extends Application implements Sim
 			@Override 
 			public void handle(final ActionEvent e)
 			{
-				decoder.befehlsaufruf(reg.pc);
+				int i = reg.getPC();
+				decoder.befehlsaufruf(i);
 				refreshReg();
 				lst.requestFocus();
-				lst.getSelectionModel().select(zeilen[reg.pc]);
+				lst.getSelectionModel().select(zeilen[reg.getPC()]);
 		    }
 		});
 		
@@ -199,7 +198,7 @@ public class GUI extends Application implements Sim
 			public void handle(final ActionEvent e)
 			{
 				running = false;
-			    reg.pc = 0;
+			    reg.pcReset();
 			    reg.wReg = 0;
 			    leser.maxBefehle = 0;
 			    
@@ -383,15 +382,16 @@ public class GUI extends Application implements Sim
 		primaryStage.show();
 	}
 	/*----------------------------------------------------------------------------*/
+	
 	private void startInstructions() {
 		reg.status.set_PD(1);
 	    reg.fReg[1] = 0;
 		reg.fReg[0xB] = 0;
-		reg.fReg[5+0x80] = 0xFF;
+		reg.fReg[5+0x80] = 0xFF; // TRISA/B
 		reg.fReg[6+0x80] = 0xFF;
-		reg.fReg[1+0x80] = 0xFF;
+		reg.fReg[1+0x80] = 0xFF; //Option
 		
-		reg.pc = 0;
+		reg.pcReset();
 	}
 
 	

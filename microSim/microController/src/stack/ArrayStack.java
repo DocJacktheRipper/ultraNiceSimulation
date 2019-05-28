@@ -23,7 +23,12 @@ public class ArrayStack implements Sim {
 	}
 
 	public int pop() {
-		return elements[pointer--];
+		int temp = elements[pointer];
+		pointer--;
+		if (pointer < 0) {
+			pointer = maxSize-1;
+		}
+		return temp;
 	}
 
 	public int[] getArray() {

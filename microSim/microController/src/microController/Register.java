@@ -16,7 +16,7 @@ public class Register{
 	Timer0 timer0 = new Timer0();
 	Watchdog watchdog = new Watchdog();
 	
-	public int pc;
+//	public int pc;
 	
 	public void pcInc() {
 		fReg[2]++;
@@ -51,6 +51,12 @@ public class Register{
 	}
 	
 	public int getPC() {
-		return fReg[3] + (fReg[0xa] << 8);
+		return fReg[2] + (fReg[0xa] << 8);
+	}
+	public void setPC(int value) {
+		fReg[2] = value & 0xFF;
+		fReg[2+0x80] = value & 0xFF;
+		fReg[0xa] = value >> 8;
+		fReg[0x8a] = value >> 8;
 	}
 }
