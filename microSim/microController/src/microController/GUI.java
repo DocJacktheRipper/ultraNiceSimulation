@@ -94,7 +94,7 @@ public class GUI extends Application implements Sim
 	@Override
 	public void start(Stage primaryStage) throws IOException
 	{
-//		startInstructions();
+//		MCLR();
 		
 //	    ObservableList<SFR> data = FXCollections.observableArrayList(SFR -> new Observable[] {
 //	    	
@@ -107,7 +107,6 @@ public class GUI extends Application implements Sim
 				if (!initialized) {
 					firstInitilize();
 				}
-				startInstructions();
 				
 				lst.getItems().clear();
 				configureFileChooser(choosing);
@@ -160,6 +159,9 @@ public class GUI extends Application implements Sim
 						System.out.println("Datei konnte nicht verarbeitet werden.");
 					}
 				}
+
+				MCLR();
+				refreshReg();
 			}
 		});
 
@@ -167,18 +169,18 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(final ActionEvent e)
 			{
-//				if (breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
-//					decoder.befehlsaufruf(reg.getPC());
-//				}
+				if (breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
+					decoder.befehlsaufruf(reg.getPC());
+				}
 				while (!reg.intcon.isFlagINT()&&!reg.intcon.isFlagRB()&&!reg.intcon.isFlagTimer0()&&!breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
 
 					decoder.befehlsaufruf(reg.getPC());
 					lst.requestFocus();
 //					lst.getSelectionModel().select(zeilen[reg.getPC()]);
-
 				}
 				setBreakPoint();
 				lst.getSelectionModel().select(zeilen[reg.getPC()]);
+				lst.requestFocus();
 
                 refreshReg();
 			}
@@ -206,7 +208,7 @@ public class GUI extends Application implements Sim
 			    
 			    reg.status.set_PD(1);
 			    
-			    startInstructions();
+			    MCLR();
 			    refreshReg();
 			    
 				lst.requestFocus();
@@ -386,7 +388,7 @@ public class GUI extends Application implements Sim
 	}
 	/*----------------------------------------------------------------------------*/
 	
-	private void startInstructions() {
+	private void MCLR() {
 		reg.status.set_PD(1);
 	    reg.fReg[1] = 0;
 		reg.fReg[0xB] = 0;
@@ -506,7 +508,7 @@ public class GUI extends Application implements Sim
 	    stacktable.getItems().add(new StackTable(i, reg.stack.getArray()[i]));
 	    }
 	    
-	    startInstructions();
+	    MCLR();
 	}
 	
 	private static void configureFileChooser(final FileChooser fileChooser)

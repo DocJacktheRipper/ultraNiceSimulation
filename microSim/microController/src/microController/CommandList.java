@@ -303,8 +303,9 @@ public class CommandList implements Sim
 	{
 		acc.timer();
 		currentC = currentC & 0x7F;
-		reg.fReg[acc.getBank(currentC)] = 0;
+		reg.fReg[currentC] = 0;
 		reg.status.setZ(1);
+		
 		System.out.println("CLRF");
 	}
 	public void CLRW()
@@ -338,7 +339,9 @@ public class CommandList implements Sim
 	public void SLEEP()
 	{
 		acc.timer();
-		reg.watchdog.resetWD();
+		reg.status.set_PD(1);
+		reg.status.set_TO(0);
+		
 		reg.watchdog.SLEEPcount();
 			
 		System.out.println("SLEEP");
@@ -350,7 +353,7 @@ public class CommandList implements Sim
 			acc.timer();
 			currentC = currentC & 0xFF;
 			
-			int wert = acc.getBank(currentC);
+			int wert = acc.getValue(currentC);
 			acc.destinySave(currentC, wert);
 			reg.status.setZ(1); // z -> 1
 			
@@ -375,8 +378,7 @@ public class CommandList implements Sim
 			int wert = acc.getValue(currentC);
 			
 			int swap1 = wert & 0x0F;
-			wert = wert >> 4;
-			wert = (swap1 << 4) | wert;
+			wert = (swap1 << 4) | (wert >> 4);
 			
 			acc.zeroFlag(wert);
 			acc.destinySave(currentC, wert);

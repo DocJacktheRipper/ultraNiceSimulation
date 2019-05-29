@@ -19,47 +19,39 @@ public class Register{
 	Watchdog watchdog = new Watchdog();
 
 	
-//	public int pc;
+	public int pc;
 	
 	public void pcInc() {
-		fReg[2]++;
-		fReg[2+0x80]++;
-		if(fReg[2] > 0xFF) {
-			fReg[0xa]++;
-			fReg[0x8a]++;
-			
-			fReg[2] = 0;
-			fReg[0x82] = 0;
-		}
+		pc++;
+		setPCL();
 	}
 	
 	public void pcDec() {
-		fReg[2]--;
-		fReg[2+0x80]--;
-		if(fReg[2] < 0) {
-			if(fReg[0xa] > 0) {
-				fReg[0xa]--;
-				fReg[0x8a]--;
-			}
-			fReg[2] = 0xFF;
-			fReg[0x82] = 0xFF;
+		pc--;
+		if(pc < 0) {
+			pc = 0;
 		}
+		setPCL();
 	}
 	
 	public void pcReset() {
-		fReg[2] = 0;
-		fReg[2+0x80] = 0;
-		fReg[0xa] = 0;
-		fReg[0x8a] = 0;
+		pc = 0;
+		setPCL();
 	}
 	
+	/**
+	 * Return Program Counter, based on pcl in SFR.
+	 * @return pc 
+	 */
 	public int getPC() {
-		return fReg[2] + (fReg[0xa] << 8);
+		return fReg[2] + (pc & 0x700);
 	}
 	public void setPC(int value) {
-		fReg[2] = value & 0xFF;
-		fReg[2+0x80] = value & 0xFF;
-		fReg[0xa] = value >> 8;
-		fReg[0x8a] = value >> 8;
+		pc = value & (fReg[0xa]<<8 | 0xFF);
+		setPCL();
+	}
+	private void setPCL() {
+		fReg[2] = (byte) pc;
+		fReg[2+0x80] = (byte) pc;
 	}
 }

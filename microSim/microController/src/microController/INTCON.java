@@ -1,6 +1,6 @@
 package microController;
 
-public class INTCON implements Sim{
+public class INTCON implements Sim {
 
 	public boolean isEnabledGlobal() {
 	

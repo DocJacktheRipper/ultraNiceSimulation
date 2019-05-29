@@ -60,6 +60,7 @@ class Watchdog extends Thread implements Sim {
 	
 	public void SLEEPcount() 
 	{
+		resetWD();
 		setPrescaler();
 		
 		while (true) {
@@ -78,7 +79,7 @@ class Watchdog extends Thread implements Sim {
 	private void SLEEPreset() {
 		time = 18000;
 		counter = 0;
-		
+		// TODO
 		// Status 
 		int temp = alleBefehle.acc.getValue(3);
 		temp = temp & 7;
@@ -92,7 +93,7 @@ class Watchdog extends Thread implements Sim {
 		reg.fReg[6+0x80] = 0xFF;
 		reg.fReg[1+0x80] = 0xFF;
 		
-		reg.pcReset();
+		reg.status.set_PD(0);
 	}
 	
 }
