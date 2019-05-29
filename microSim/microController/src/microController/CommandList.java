@@ -132,23 +132,6 @@ public class CommandList implements Sim
 		System.out.println("XORLW");
 	}
 	
-	//--------------------------- CALL and GOTO ------------------------//
-	public void CALL(int currentC)
-	{
-		acc.timer();
-		System.out.println("CALL");
-		reg.stack.push(reg.getPC()+1);
-		
-		reg.setPC(currentC & 0x7FF);
-	}
-	
-	public void GOTO(int currentC)
-	{
-		acc.timer();
-		reg.setPC(currentC & 0x7FF);
-// TODO !!! PROGRAMMZÄHLER
-		System.out.println("GOTO");
-	}
 
 	
 	//------------------ Decrement and Increment --------------//
@@ -287,6 +270,25 @@ public class CommandList implements Sim
 		System.out.println("BTFSS");
 	}
 	
+	
+	
+	//--------------------------- CALL and GOTO ------------------------//
+	public void CALL(int currentC)
+	{
+		acc.timer();
+		System.out.println("CALL");
+		reg.stack.push(reg.getPC()+1);
+		
+		reg.setPC(currentC & 0x7FF);
+	}
+	
+	public void GOTO(int currentC)
+	{
+		acc.timer();
+		reg.setPC(currentC & 0x7FF);
+// TODO !!! PROGRAMMZÄHLER
+		System.out.println("GOTO");
+	}
 	//---------------- Reset / Clear ---------------//
 	public void CLRF(int currentC)
 	{
@@ -323,14 +325,16 @@ public class CommandList implements Sim
 	}
 
 	//------------------- Divers ----------------//
-		/** Sleep for 5ms **/
-		public void SLEEP()
-		{
-			acc.timer();
-			reg.watchdog.resetWD();
+	/** Sleep for 5ms **/
+	public void SLEEP()
+	{
+		acc.timer();
+		reg.watchdog.resetWD();
+		reg.watchdog.SLEEPcount();
 			
-			System.out.println("SLEEP");
-		}
+		System.out.println("SLEEP");
+	}
+	
 		//-------------------------------  --------------------//
 		public void MOVF(int currentC)
 		{

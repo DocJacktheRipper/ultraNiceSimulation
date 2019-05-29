@@ -8,8 +8,6 @@ import java.io.FileReader;
 import java.io.IOException;
 
 import javafx.application.Application;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -20,7 +18,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.TableView;
-import javafx.scene.control.ToggleButton;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.BorderPane;
@@ -57,7 +54,6 @@ public class GUI extends Application implements Sim
 	File AssemblerText;
 	BufferedReader buffer = null;
 	
-	boolean running = false;
 	boolean initialized = false;
 
 	String string = null;
@@ -170,13 +166,15 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(final ActionEvent e)
 			{
-				running = !running;
-				while (!breakpoints.getCellData(zeilen[reg.getPC()]).isSelected() && running) {
+				if (breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
+					decoder.befehlsaufruf(reg.getPC());
+				}
+				while (!breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
 					decoder.befehlsaufruf(reg.getPC());
 					lst.requestFocus();
-					lst.getSelectionModel().select(zeilen[reg.getPC()]);
+//					lst.getSelectionModel().select(zeilen[reg.getPC()]);
 				}
-				
+				lst.getSelectionModel().select(zeilen[reg.getPC()]);
 				refreshReg();
 			}
 		});
@@ -197,7 +195,6 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(final ActionEvent e)
 			{
-				running = false;
 			    reg.pcReset();
 			    reg.wReg = 0;
 			    leser.maxBefehle = 0;
