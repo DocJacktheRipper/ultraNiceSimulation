@@ -14,6 +14,7 @@ class Operations implements Sim{
 		reg.fReg[currentC & ~0x80] = wert;
 		reg.fReg[currentC | 0x80] = wert;
 	}
+	
 	/**
 	 * Saves second parameter in direction chosen by first parameter.
 	 * @param currentC
@@ -44,6 +45,28 @@ class Operations implements Sim{
 			reg.fReg[currentC & 0x7F] = wert;
 		}
 	}
+	
+	void saveF(int currentC, int wert) 
+	{
+		currentC = currentC & 0xFF;
+		
+		if( (currentC & 0x7F) < 0x7) {
+			switch( currentC & 0x7F) {
+			case 0:
+				reg.fReg[indirect()] = wert;
+				return;
+			case 2:
+			case 3:
+			case 4:
+				synchrFSR(currentC, wert);
+				return;
+			default:
+				reg.fReg[getBank(currentC)] = wert;
+				return;
+			}
+		}
+		reg.fReg[currentC & 0x7F] = wert;
+	}
 	/**
 	 * Get content at f-Register, based on Bank.
 	 * @param currentC Operation 
@@ -64,8 +87,6 @@ class Operations implements Sim{
 				return reg.fReg[getBank(currentC)];
 			}
 		}
-		//currentC = (reg.status.getRP0()<<7) | currentC; // W-reg?
-		currentC = getBank(currentC);
 		
 		return reg.fReg[currentC & 0x7F];
 	}
@@ -91,10 +112,7 @@ class Operations implements Sim{
 			wert = wert & 0xFF;
 		}
 		
-		if(wert == 0) {
-			reg.status.setZ(1);
-		} else
-			reg.status.setZ(0);
+		zeroFlag(wert);
 		return wert;
 	}
 	private int addHex1(int sum1, int sum2) 
@@ -104,7 +122,7 @@ class Operations implements Sim{
 			reg.status.setDC(1);
 		else 
 			reg.status.setDC(0);
-		return sum1;
+		return sum1 & 0xF;
 	}
 	private int addHex2(int sum1, int sum2) 
 	{	
@@ -113,7 +131,14 @@ class Operations implements Sim{
 			reg.status.setC(1);
 		else 
 			reg.status.setC(0);
-		return sum1;
+		return sum1 & 0xF0;
+	}
+	
+	void zeroFlag(int wert) {
+		if(wert == 0)
+			reg.status.setZ(1);
+		else
+			reg.status.setZ(0);
 	}
 	
 
@@ -129,7 +154,7 @@ class Operations implements Sim{
 		wert++;
 		if(wert == 255)
 			wert = 0;
-		
+		zeroFlag(wert);
 		return wert;
 	}
 	/**
@@ -143,6 +168,7 @@ class Operations implements Sim{
 		wert--;
 		if(wert<0) 
 			wert=255;
+		zeroFlag(wert);
 		return wert;
 	}
 	
@@ -163,13 +189,11 @@ class Operations implements Sim{
 	int shiftToPosition(int currentC) {	
 		int bit = 1;
 		bit = bit << getBitPosition(currentC);
-//		for (int i=0; i < getBitPosition(currentC); i++) {
-//			bit = bit << 1;
-//		}
 		return bit;
 	}
 	
 	void timer() {
+		// + Laufzeitzähler
 		reg.timer0.countTMR0();
 		reg.watchdog.count();
 		reg.pcInc();

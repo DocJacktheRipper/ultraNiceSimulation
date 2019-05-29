@@ -9,7 +9,7 @@ public class ArrayStack implements Sim {
 
 	public ArrayStack() {
 		elements = new int[maxSize];
-		pointer = -1;
+		pointer = maxSize-1;
 	}
 	
 	public void push(int s) 

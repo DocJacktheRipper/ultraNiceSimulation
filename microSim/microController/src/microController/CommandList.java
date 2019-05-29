@@ -19,6 +19,7 @@ public class CommandList implements Sim
 		
 		wert = acc.addiere(currentC, wert);
 		
+		acc.zeroFlag(wert);
 		reg.wReg = wert;
 		System.out.println("ADDLW " + reg.wReg);
 	}
@@ -29,15 +30,16 @@ public class CommandList implements Sim
 		currentC = currentC & 0xFF;
 		
 		int wert = reg.wReg;
-		wert = ~ wert;
-		wert = wert & 0xFF;
+		wert = ~ wert & 0xFF;
 		
 		wert = acc.addiere(currentC, wert);
 		
 		wert++;
-		if( wert > 255)
-			reg.status.setC(0);
+//		if( wert > 255)
+//			reg.status.setC(0);
+		
 		reg.wReg = wert & 0xFF;
+		acc.zeroFlag(wert);
 		System.out.println("SUBLW");
 	}
 	public void MOVLW(int currentC)
@@ -77,7 +79,7 @@ public class CommandList implements Sim
 		
 		int wert = acc.addiere(reg.wReg, acc.getValue(currentC));
 		
-		//currentC = acc.getBank(currentC);
+		acc.zeroFlag(wert);
 		acc.destinySave(currentC, wert);
 
 		System.out.println("ADDWF");
@@ -87,19 +89,19 @@ public class CommandList implements Sim
 	{
 		acc.timer();
 		currentC = currentC & 0xFF;
-		int f = acc.getBank(currentC);
 				
 		// 1. Inversion of W
-		int wert = ~ reg.wReg;
+		int wert = ~ reg.wReg & 0xFF;
 		
-		wert = acc.addiere(wert, reg.fReg[f]);
+		wert = acc.addiere(wert, acc.getValue(currentC));
 		
 		wert++;
-		if(wert > 255)
-			reg.status.setC(0);
+//		if(wert > 255)
+//			reg.status.setC(0);
 		
+		acc.zeroFlag(wert);
 		// Save Value
-		acc.destinySave(currentC, wert);
+		acc.destinySave(currentC, wert & 0xFF);
 		System.out.println("SUBWF");
 	}
 	public void MOVWF(int currentC) {
@@ -113,6 +115,7 @@ public class CommandList implements Sim
 		acc.timer();
 		currentC = currentC & 0xFF;
 		int wert = reg.wReg & acc.getValue(currentC);
+		acc.zeroFlag(wert);
 		acc.destinySave(currentC, wert);
 		System.out.println("ANDLW");
 	}
@@ -121,6 +124,7 @@ public class CommandList implements Sim
 		acc.timer();
 		currentC = currentC & 0xFF;
 		int wert = reg.wReg | acc.getValue(currentC);
+		acc.zeroFlag(wert);
 		acc.destinySave(currentC, wert);
 		System.out.println("IORLW");
 	}
@@ -128,6 +132,7 @@ public class CommandList implements Sim
 		acc.timer();
 		currentC = currentC & 0xFF;
 		int wert = reg.wReg ^ acc.getValue(currentC);
+		acc.zeroFlag(wert);
 		acc.destinySave(currentC, wert);
 		System.out.println("XORLW");
 	}
@@ -142,10 +147,11 @@ public class CommandList implements Sim
 		
 		int wert = acc.getValue(currentC);
 		wert = acc.decrement(wert);
-		acc.destinySave(currentC, wert);
+		
 		if(wert == 0) 
 			reg.pcInc();
-		
+
+		acc.destinySave(currentC, wert);
 		System.out.println("DECFSZ");
 	} 
 	public void DECF(int currentC) 
@@ -155,8 +161,9 @@ public class CommandList implements Sim
 		
 		int wert = acc.getValue(currentC);
 		wert = acc.decrement(wert);
-		acc.destinySave(currentC, wert);
 		
+		acc.zeroFlag(wert);
+		acc.destinySave(currentC, wert);
 		System.out.println("DECF");
 	}
 
@@ -182,6 +189,7 @@ public class CommandList implements Sim
 		int wert = acc.getValue(currentC);
 		wert = acc.increment(wert);
 		
+		acc.zeroFlag(wert);
 		acc.destinySave(currentC, wert);
 		
 	}
@@ -199,8 +207,9 @@ public class CommandList implements Sim
 		int wert = acc.getValue(currentC);
 		wert = (wert << 1) | reg.status.getC();
 		reg.status.setC(wert >> 8);
-		acc.destinySave(currentC, wert & 0xFF);
 		
+		acc.zeroFlag(wert);
+		acc.destinySave(currentC, wert & 0xFF);
 		System.out.println("RLF");
 	}
 	/**
@@ -217,8 +226,8 @@ public class CommandList implements Sim
 		reg.status.setC(wert & 0b1);
 		wert = (wert >> 1 ) | (c << 7);
 		
+		acc.zeroFlag(wert);
 		acc.destinySave(currentC, wert);
-		
 		System.out.println("RRF");
 	}
 	
@@ -233,7 +242,7 @@ public class CommandList implements Sim
 		// to set at position
 		wert = wert | acc.shiftToPosition(currentC);
 
-		acc.destinySave(currentC, wert);
+		acc.saveF(currentC, wert);
 		System.out.println("BSF");
 	}
 	/** Bit Clear F - set Bit at given Position to 0 **/
@@ -242,11 +251,9 @@ public class CommandList implements Sim
 		acc.timer();
 		int wert = acc.getValue(currentC);
 		
-		// Shift to position and invert 
-		// to clear at Position
 		wert = wert & (~ acc.shiftToPosition(currentC));
 
-		acc.destinySave(currentC, wert);
+		acc.saveF(currentC, wert);
 		System.out.println("BCF");
 	}
 	/** Bit Test f, Skip if Clear. Skip next Command if this bit is 0. **/
@@ -257,6 +264,7 @@ public class CommandList implements Sim
 		wert = (wert >> acc.getBitPosition(currentC)) & 1;
 		if ( wert == 0)
 			reg.pcInc();
+		
 		System.out.println("BTFSC");
 	}
 	/** Bit  Skip if Set. Skip next Command if this bit is 1. **/
@@ -267,6 +275,7 @@ public class CommandList implements Sim
 		wert = (wert >> acc.getBitPosition(currentC)) & 1;
 		if (wert == 1)
 			reg.pcInc();
+		
 		System.out.println("BTFSS");
 	}
 	
@@ -343,7 +352,7 @@ public class CommandList implements Sim
 			
 			int wert = acc.getBank(currentC);
 			acc.destinySave(currentC, wert);
-			reg.status.setZ(1);
+			reg.status.setZ(1); // z -> 1
 			
 			System.out.println("MOVF");
 		}
@@ -352,7 +361,9 @@ public class CommandList implements Sim
 			acc.timer();
 			currentC = currentC & 0xFF;
 			
-			int wert = ~ acc.getValue(currentC);
+			int wert = ~acc.getValue(currentC) & 0xFF;
+			
+			acc.zeroFlag(wert);
 			acc.destinySave(currentC, wert);
 			
 			System.out.println("COMF");
@@ -367,6 +378,7 @@ public class CommandList implements Sim
 			wert = wert >> 4;
 			wert = (swap1 << 4) | wert;
 			
+			acc.zeroFlag(wert);
 			acc.destinySave(currentC, wert);
 		}
 
