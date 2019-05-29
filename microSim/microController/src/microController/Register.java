@@ -13,8 +13,11 @@ public class Register{
 	
 	StatusRegister status = new StatusRegister();
 	
+	INTCON intcon = new INTCON();
+	
 	Timer0 timer0 = new Timer0();
 	Watchdog watchdog = new Watchdog();
+
 	
 //	public int pc;
 	

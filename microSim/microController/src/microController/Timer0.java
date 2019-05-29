@@ -9,16 +9,19 @@ public class Timer0 implements Sim
 	}
 	
 	void countTMR0() {
+		if(reg.intcon.isEnabledGlobal()||reg.intcon.isEnabledTimer0()) {
 		if (counter % prescaler == 0) {
 			reg.fReg[1]++;
 			if(reg.fReg[1] >= 256) {
 //				reg.pcInc();
 				System.out.println("TM0 ausgelöst");
-				GUI.breakpoints.getCellData(zeilen[reg.getPC()]).setSelected(true);
+				reg.fReg[11] = reg.fReg[11] | 0x4;
 				reg.fReg[1]=0;
 			}
 		}
 		counter++;
+		}
+		
 	}
 	
 	void setPrescaler() {

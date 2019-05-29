@@ -55,6 +55,7 @@ public class GUI extends Application implements Sim
 	BufferedReader buffer = null;
 	
 	boolean initialized = false;
+	
 
 	String string = null;
 	int zeile = 0;
@@ -166,16 +167,20 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(final ActionEvent e)
 			{
-				if (breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
-					decoder.befehlsaufruf(reg.getPC());
-				}
-				while (!breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
+//				if (breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
+//					decoder.befehlsaufruf(reg.getPC());
+//				}
+				while (!reg.intcon.isFlagINT()&&!reg.intcon.isFlagRB()&&!reg.intcon.isFlagTimer0()&&!breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
+
 					decoder.befehlsaufruf(reg.getPC());
 					lst.requestFocus();
 //					lst.getSelectionModel().select(zeilen[reg.getPC()]);
+
 				}
+				setBreakPoint();
 				lst.getSelectionModel().select(zeilen[reg.getPC()]);
-				refreshReg();
+
+                refreshReg();
 			}
 		});
 		
@@ -221,6 +226,7 @@ public class GUI extends Application implements Sim
 					reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
 				}
 				refreshReg();
+				System.out.println(reg.fReg[11]);
 
 			}
 			
@@ -451,6 +457,7 @@ public class GUI extends Application implements Sim
 				toggleB[7-i].setDisable(true);
 	    }
   
+	    //setBreakPoint();
 	}
 	private RadioButton cheatToggle(int i, int direction) {
 		RadioButton b = new RadioButton();
@@ -520,6 +527,12 @@ public class GUI extends Application implements Sim
 	    fileChooser.getExtensionFilters().addAll(//
 	              new FileChooser.ExtensionFilter("Assembler", "*.LST"), //
 	              new FileChooser.ExtensionFilter("Text", "*.txt") );
+	}
+	private void setBreakPoint() {
+		//if(reg.intcon.isFlagINT()||reg.intcon.isFlagRB()||reg.intcon.isFlagTimer0()) {
+			
+			breakpoints.getCellData(zeilen[reg.getPC()]).setSelected(true);
+		//}
 	}
 
 	public static void main(String[] args)
