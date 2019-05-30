@@ -34,20 +34,23 @@ import microController.gui_content.StackTable;
 
 public class GUI extends Application implements Sim
 {
+
+	Thread cpu = new CPU();
 	Einleser leser;
 	FileChooser choosing = new FileChooser();
 
-	TableView<LstLine> lst = new TableView<LstLine>();
-	TableView<FRegister> regtable = new TableView<FRegister>();
-	TableView<SFR> sfr = new TableView<SFR>();
-	TableView<StackTable> stacktable= new TableView<StackTable>();
+	public static TableView<LstLine> lst = new TableView<LstLine>();
+	static TableView<FRegister> regtable = new TableView<FRegister>();
+	static TableView<SFR> sfr = new TableView<SFR>();
+	static TableView<StackTable> stacktable= new TableView<StackTable>();
 
-	Button run = new Button();
+	public static Button run = new Button();
 	Button step = new Button();
 	Button reset = new Button();
 	Button filebutton = new Button();
+	public static Button stop = new Button();
 	
-	Label wreg = new Label("W-reg: ");
+	static Label wreg = new Label("W-reg: ");
 
 	Desktop desktop = Desktop.getDesktop();
 
@@ -59,12 +62,12 @@ public class GUI extends Application implements Sim
 
 	String string = null;
 	int zeile = 0;
-	Label carry = new Label("Carry: ");
-	Label digitCarry = new Label("DC: ");
-	Label Z = new Label("Z: ");
-	Label RP0_bit = new Label("RP0: ");
+	static Label carry = new Label("Carry: ");
+	static Label digitCarry = new Label("DC: ");
+	static Label Z = new Label("Z: ");
+	static Label RP0_bit = new Label("RP0: ");
     
-    static TableColumn<LstLine, RadioButton> breakpoints = new TableColumn<>("BP");
+    public static TableColumn<LstLine, RadioButton> breakpoints = new TableColumn<>("BP");
     TableColumn<LstLine, String> lines = new TableColumn<LstLine, String>("LST");
     
     TableColumn<StackTable, Integer> stkPos = new TableColumn<>("Pos");
@@ -81,8 +84,8 @@ public class GUI extends Application implements Sim
     TableColumn<SFR, String> sfr1 = new TableColumn<>("SFR");
     
     
-    RadioButton[] toggleA = new RadioButton[5];
-    RadioButton[] toggleB = new RadioButton[8];
+    static RadioButton[] toggleA = new RadioButton[5];
+    static RadioButton[] toggleB = new RadioButton[8];
 
     
     
@@ -169,20 +172,26 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(final ActionEvent e)
 			{
-				if (breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
-					decoder.befehlsaufruf(reg.getPC());
-				}
-				while (!reg.intcon.isFlagINT()&&!reg.intcon.isFlagRB()&&!reg.intcon.isFlagTimer0()&&!breakpoints.getCellData(zeilen[reg.getPC()]).isSelected()) {
 
-					decoder.befehlsaufruf(reg.getPC());
-					lst.requestFocus();
-//					lst.getSelectionModel().select(zeilen[reg.getPC()]);
-				}
-				setBreakPoint();
-				lst.getSelectionModel().select(zeilen[reg.getPC()]);
-				lst.requestFocus();
+				run.setText("Run");
+				cpu.start();
+				stop.setDisable(false);
+				run.setDisable(true);
 
-                refreshReg();
+				
+				
+			}
+		});
+		
+		stop.setOnAction(new EventHandler<ActionEvent>() {
+			@Override
+			public void handle(final ActionEvent e)
+			{
+
+				cpu.stop();
+				stop.setDisable(true);
+				run.setDisable(false);
+				run.setText("Continue");
 			}
 		});
 		
@@ -283,7 +292,7 @@ public class GUI extends Application implements Sim
 
 		toggles.getChildren().addAll(toggleBoxA, toggleBoxB);
 		oben.getChildren().addAll(filebutton, toggles);
-		controls.getChildren().addAll(run, step, reset);
+		controls.getChildren().addAll(stop, run, step, reset);
 		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit, stacktable);
 		conandreg.getChildren().addAll(controls, register);
 		fregister.getChildren().addAll(sfr,regtable);
@@ -355,11 +364,14 @@ public class GUI extends Application implements Sim
 
 		run.setMinWidth(100);
 		run.setText("Run");
+		stop.setMinWidth(100);
+		stop.setText("Stop");
 		step.setMinWidth(100);
 		step.setText("Step");
 		reset.setMinWidth(100);
 		reset.setText("Reset");
 		
+		stop.setDisable(true);
 		run.setDisable(true);
 		step.setDisable(true);
 		reset.setDisable(true);
@@ -378,6 +390,7 @@ public class GUI extends Application implements Sim
 		VBox.setMargin(filebutton, new Insets(0,0,15,0));
 		HBox.setMargin(toggleBoxA, new Insets(0,50,0,10));
 		HBox.setMargin(lst, new Insets(10, 10, 10, 10));
+		VBox.setMargin(stop, new Insets(10, 100, 10, 10));
 		VBox.setMargin(run, new Insets(1, 100, 1, 10));
 		VBox.setMargin(step, new Insets(10, 1, 1, 10));
 		VBox.setMargin(reset, new Insets(10, 1, 1, 10)); 
@@ -402,7 +415,7 @@ public class GUI extends Application implements Sim
 	
 
 	//------------------------- general Methods ---------------------------------//
-	private void refreshReg() {
+	public static void refreshReg() {
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
 			
 		carry.setText("C:	" +  reg.status.getC());
@@ -530,7 +543,7 @@ public class GUI extends Application implements Sim
 	              new FileChooser.ExtensionFilter("Assembler", "*.LST"), //
 	              new FileChooser.ExtensionFilter("Text", "*.txt") );
 	}
-	private void setBreakPoint() {
+	public static void setBreakPoint() {
 		//if(reg.intcon.isFlagINT()||reg.intcon.isFlagRB()||reg.intcon.isFlagTimer0()) {
 			
 			breakpoints.getCellData(zeilen[reg.getPC()]).setSelected(true);
