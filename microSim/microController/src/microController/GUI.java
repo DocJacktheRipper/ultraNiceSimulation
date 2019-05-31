@@ -35,7 +35,7 @@ import microController.gui_content.StackTable;
 public class GUI extends Application implements Sim
 {
 
-	Thread cpu = new CPU();
+	public static Thread cpu = new CPU();
 	Einleser leser;
 	FileChooser choosing = new FileChooser();
 
@@ -49,6 +49,7 @@ public class GUI extends Application implements Sim
 	Button reset = new Button();
 	Button filebutton = new Button();
 	public static Button stop = new Button();
+	public static Button cont = new Button();
 	
 	static Label wreg = new Label("W-reg: ");
 
@@ -173,7 +174,14 @@ public class GUI extends Application implements Sim
 			public void handle(final ActionEvent e)
 			{
 
-				run.setText("Run");
+				
+//				if(!cpu.isInterrupted()) {
+//					cpu.start();
+//				}
+//				else {
+//					Thread.interrupted();
+//				}
+				cpu = new CPU();
 				cpu.start();
 				stop.setDisable(false);
 				run.setDisable(true);
@@ -185,13 +193,21 @@ public class GUI extends Application implements Sim
 		
 		stop.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
-			public void handle(final ActionEvent e)
-			{
-
-				cpu.stop();
-				stop.setDisable(true);
-				run.setDisable(false);
-				run.setText("Continue");
+			synchronized public void handle(final ActionEvent e)
+			{	
+//                    cpu.interrupt();
+				    cpu.suspend();
+					stop.setDisable(true);
+					cont.setDisable(false);
+			}
+		});
+		cont.setOnAction(new EventHandler<ActionEvent>() {
+			@Override
+			synchronized public void handle(final ActionEvent e)
+			{	
+//               Thread.interrupted();
+               cpu.resume();
+               stop.setDisable(false);
 			}
 		});
 		
@@ -211,6 +227,7 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(final ActionEvent e)
 			{
+				run.setDisable(false);
 			    reg.pcReset();
 			    reg.wReg = 0;
 			    leser.maxBefehle = 0;
@@ -254,6 +271,7 @@ public class GUI extends Application implements Sim
 			}
 		});
 		
+		
 		lst.setOnMouseClicked(null);
 		
 //-----------------------------Bauen-------------------------------------//		
@@ -292,7 +310,7 @@ public class GUI extends Application implements Sim
 
 		toggles.getChildren().addAll(toggleBoxA, toggleBoxB);
 		oben.getChildren().addAll(filebutton, toggles);
-		controls.getChildren().addAll(stop, run, step, reset);
+		controls.getChildren().addAll(cont, stop, run, step, reset);
 		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit, stacktable);
 		conandreg.getChildren().addAll(controls, register);
 		fregister.getChildren().addAll(sfr,regtable);
@@ -370,11 +388,14 @@ public class GUI extends Application implements Sim
 		step.setText("Step");
 		reset.setMinWidth(100);
 		reset.setText("Reset");
+		cont.setMinWidth(100);
+		cont.setText("Continue");
 		
 		stop.setDisable(true);
 		run.setDisable(true);
 		step.setDisable(true);
 		reset.setDisable(true);
+		cont.setDisable(true);
 		
 		for(int i=0; i<toggleA.length;i++) {
 			toggleA[i].setDisable(true);
@@ -484,6 +505,11 @@ public class GUI extends Application implements Sim
 					// Shift to position
 					// to set at position
 					reg.fReg[direction] = wert | (1 << i);
+					if(direction == 6 && i != 1 && i != 2 && i != 3) {
+						if(i == 0) reg.intcon.setFlagINT();
+						
+						else reg.intcon.setFlagRB();
+					}
 					refreshReg();
 					
 				} else {
