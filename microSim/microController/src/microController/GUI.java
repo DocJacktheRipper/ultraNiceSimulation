@@ -59,6 +59,7 @@ public class GUI extends Application implements Sim
 	BufferedReader buffer = null;
 	
 	boolean initialized = false;
+	public static boolean interruptSignal = false;
 	
 
 	String string = null;
@@ -196,7 +197,8 @@ public class GUI extends Application implements Sim
 			synchronized public void handle(final ActionEvent e)
 			{	
 //                    cpu.interrupt();
-				    cpu.suspend();
+//				    cpu.suspend();
+				interruptSignal = true;
 					stop.setDisable(true);
 					cont.setDisable(false);
 			}

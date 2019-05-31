@@ -16,13 +16,14 @@ public class CPU extends Thread{
 //				}
 				
 				
-				while (!Sim.reg.intcon.isFlagINT()&&!Sim.reg.intcon.isFlagRB()&&!Sim.reg.intcon.isFlagTimer0()&&!GUI.breakpoints.getCellData(Sim.zeilen[Sim.reg.getPC()]).isSelected()
+				while (!GUI.interruptSignal && !Sim.reg.intcon.isFlagINT()&&!Sim.reg.intcon.isFlagRB()&&!Sim.reg.intcon.isFlagTimer0()&&!GUI.breakpoints.getCellData(Sim.zeilen[Sim.reg.getPC()]).isSelected()
 						&&!Thread.currentThread().isInterrupted()) {
 
 
 					   Sim.decoder.befehlsaufruf(Sim.reg.getPC());
 
 				}
+				GUI.interruptSignal = false;
 
 				
 		        Platform.runLater(new Runnable() {
