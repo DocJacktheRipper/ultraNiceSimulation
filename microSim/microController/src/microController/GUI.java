@@ -49,7 +49,7 @@ public class GUI extends Application implements Sim
 	Button reset = new Button();
 	Button filebutton = new Button();
 	public static Button stop = new Button();
-	public static Button cont = new Button();
+
 	
 	static Label wreg = new Label("W-reg: ");
 
@@ -200,18 +200,10 @@ public class GUI extends Application implements Sim
 //				    cpu.suspend();
 				interruptSignal = true;
 					stop.setDisable(true);
-					cont.setDisable(false);
+
 			}
 		});
-		cont.setOnAction(new EventHandler<ActionEvent>() {
-			@Override
-			synchronized public void handle(final ActionEvent e)
-			{	
-//               Thread.interrupted();
-               cpu.resume();
-               stop.setDisable(false);
-			}
-		});
+
 		
 		step.setOnAction(new EventHandler<ActionEvent>() {
 			@Override 
@@ -312,7 +304,7 @@ public class GUI extends Application implements Sim
 
 		toggles.getChildren().addAll(toggleBoxA, toggleBoxB);
 		oben.getChildren().addAll(filebutton, toggles);
-		controls.getChildren().addAll(cont, stop, run, step, reset);
+		controls.getChildren().addAll(stop, run, step, reset);
 		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit, stacktable);
 		conandreg.getChildren().addAll(controls, register);
 		fregister.getChildren().addAll(sfr,regtable);
@@ -390,14 +382,13 @@ public class GUI extends Application implements Sim
 		step.setText("Step");
 		reset.setMinWidth(100);
 		reset.setText("Reset");
-		cont.setMinWidth(100);
-		cont.setText("Continue");
+
 		
 		stop.setDisable(true);
 		run.setDisable(true);
 		step.setDisable(true);
 		reset.setDisable(true);
-		cont.setDisable(true);
+
 		
 		for(int i=0; i<toggleA.length;i++) {
 			toggleA[i].setDisable(true);
