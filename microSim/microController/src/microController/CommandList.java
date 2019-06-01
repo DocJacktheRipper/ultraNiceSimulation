@@ -47,24 +47,28 @@ public class CommandList implements Sim
 		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.wReg = currentC;
+		acc.zeroFlag(reg.wReg);
 		System.out.println("MOVLW");
 	}
 	public void IORLW(int currentC) {
 		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.wReg = reg.wReg | currentC;
+		acc.zeroFlag(reg.wReg);
 		System.out.println("IORLW");
 	}
 	public void XORLW(int currentC) {
 		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.wReg = reg.wReg ^ currentC;
+		acc.zeroFlag(reg.wReg);
 		System.out.println("XORLW");
 	}
 	public void ANDLW(int currentC) {
 		acc.timer();
 		currentC = currentC & 0xFF;
 		reg.wReg = reg.wReg & currentC;
+		acc.zeroFlag(reg.wReg);
 		System.out.println("ANDLW");
 	}
 	
@@ -107,7 +111,8 @@ public class CommandList implements Sim
 	public void MOVWF(int currentC) {
 		acc.timer();
 		currentC = currentC & 0xFF;
-		reg.fReg[acc.getBank(currentC)] = reg.wReg;
+		acc.zeroFlag(reg.wReg);
+		acc.destinySave(currentC, reg.wReg);
 		System.out.println("MOVWF");
 	}
 	/** AND the W register with register 'f'. **/
@@ -191,7 +196,6 @@ public class CommandList implements Sim
 		
 		acc.zeroFlag(wert);
 		acc.destinySave(currentC, wert);
-		
 	}
 
 	//--------------------- Rotation ------------------//
