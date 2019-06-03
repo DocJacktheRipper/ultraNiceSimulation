@@ -16,4 +16,6 @@ public interface Sim
 	
 	CommandFinder decoder = new CommandFinder();
 	CommandList alleBefehle = new CommandList();
+	
+	SystemTimer syTime = new SystemTimer();
 }
