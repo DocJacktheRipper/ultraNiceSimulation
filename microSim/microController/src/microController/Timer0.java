@@ -2,7 +2,7 @@ package microController;
 
 public class Timer0 implements Sim 
 {
-	private int prescaler = 2;
+	private int prescaler = 1;
 	private int counter = 0;
 	
 	Timer0() {
@@ -13,10 +13,10 @@ public class Timer0 implements Sim
 			reg.fReg[1]++;
 			if(reg.fReg[1] >= 256) {
 				System.out.println("TM0 ausgelöst");
-
+				reg.fReg[1]=0;
+				
 				if(reg.intcon.isEnabledTimer0() && !reg.intcon.isFlag_TOIF()) {
 //					reg.fReg[11] = reg.fReg[11] | 0x4;
-					reg.fReg[1]=0;
 					reg.intcon.setFlag_TOIF();
 					reg.intcon.interrupt();
 				}
@@ -29,6 +29,6 @@ public class Timer0 implements Sim
 		if ((reg.fReg[0x81]&0x8) == 0) {
 			prescaler = 2 << (reg.fReg[0x81]&7);
 		} else
-			prescaler = 2;
+			prescaler = 1;
 	}
 }
