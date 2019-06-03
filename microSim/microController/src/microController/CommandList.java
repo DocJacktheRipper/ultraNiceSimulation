@@ -362,7 +362,7 @@ public class CommandList implements Sim
 			
 			if(wert == 0){
 				reg.status.setZ(1); // z -> 1
-			} if(currentC >> 7 == 1){
+			} if((currentC >> 7 == 1) && wert == reg.fReg[currentC & 0x7F]){
 				reg.status.setZ(1);
 			}
 			
