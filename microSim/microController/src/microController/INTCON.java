@@ -11,9 +11,9 @@ public class INTCON implements Sim {
 		else return false;
 		
 	}
-	// !!! (Seite 48 : "Individual interrupts can be disabled  through  their  corresponding  enable  bits  in INTCON register")
+	
 	public boolean isEnabledTimer0() {
-					// !!! Aus LST 8 ist zu entnehmen, dass Global bei 0 ALLES disabled, und nur bei 1 überhaupt was gemacht wird 
+		
 		if((reg.fReg[11]>>5 & 0b1) == 1 && isEnabledGlobal()) {
 			return true;
 		}
@@ -70,7 +70,7 @@ public class INTCON implements Sim {
 		if(isEnabledRB()) reg.fReg[11] = (byte) (reg.fReg[11] | (1 << 0));
 	}
 	public void setFlag_TOIF() {
-		if(isEnabledRB()) reg.fReg[11] = (byte) (reg.fReg[11] | (1 << 2));
+		if(isEnabledTimer0()) reg.fReg[11] = (byte) (reg.fReg[11] | (1 << 2));
 	}
 	public void setGIE(boolean enable) {
 		if(enable) 
@@ -82,7 +82,7 @@ public class INTCON implements Sim {
 	/*** All Interrupts ***/
 	void interrupt() {
 		setGIE(false);
-		reg.stack.push(reg.pc);
+		reg.stack.push(reg.pc +1);
 		reg.setPC(0x4);
 		GUI.setBreakPoint(); // TODO right?
 	}

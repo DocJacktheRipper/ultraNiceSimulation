@@ -423,8 +423,9 @@ public class GUI extends Application implements Sim
 	
 	private void MCLR() {
 		reg.status.set_PD(1);
+		
 	    reg.fReg[1] = 0;
-		reg.fReg[0xB] = 0;
+		reg.fReg[0xB] = reg.fReg[0xB] & 1;	// INTCON
 		reg.fReg[5+0x80] = 0xFF; // TRISA/B
 		reg.fReg[6+0x80] = 0xFF;
 		reg.fReg[1+0x80] = 0xFF; //Option

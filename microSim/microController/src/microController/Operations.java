@@ -193,9 +193,9 @@ class Operations implements Sim{
 	}
 	
 	void timer() {
-		// + Laufzeitzähler
+		reg.pcInc();
+
 		reg.timer0.countTMR0();
 		reg.watchdog.count();
-		reg.pcInc();
 	}
 }
