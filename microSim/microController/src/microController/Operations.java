@@ -197,4 +197,11 @@ class Operations implements Sim{
 		reg.timer0.countTMR0();
 		reg.watchdog.count();
 	}
+	void timer2() {
+		reg.pcInc();
+		reg.timer0.countTMR0();
+		reg.watchdog.count();
+		reg.timer0.countTMR0();
+		reg.watchdog.count();
+	}
 }

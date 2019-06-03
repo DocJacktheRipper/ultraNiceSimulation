@@ -288,7 +288,7 @@ public class CommandList implements Sim
 	//--------------------------- CALL and GOTO ------------------------//
 	public void CALL(int currentC)
 	{
-		acc.timer();
+		acc.timer2();
 		System.out.println("CALL");
 		reg.stack.push(reg.getPC()+1);
 		
@@ -297,9 +297,8 @@ public class CommandList implements Sim
 	
 	public void GOTO(int currentC)
 	{
-		acc.timer();
+		acc.timer2();
 		reg.setPC(currentC & 0x7FF);
-// TODO !!! PROGRAMMZÄHLER
 		System.out.println("GOTO");
 	}
 	//---------------- Reset / Clear ---------------//
@@ -323,7 +322,7 @@ public class CommandList implements Sim
 	//------------------ Return -------------------//
 	public void RETLW(int currentC) 
 	{
-		acc.timer();
+		acc.timer2();
 		reg.wReg = currentC & 0xFF;
 		reg.setPC(reg.stack.pop());
 		reg.pcDec();
@@ -332,10 +331,18 @@ public class CommandList implements Sim
 	}
 	public void RETURN() 
 	{
-		acc.timer();
+		acc.timer2();
 		System.out.println("RETURN");
 		reg.setPC(reg.stack.pop());
 		reg.pcDec();
+	}
+	public void RETFIE() {
+		acc.timer2();
+		reg.setPC(reg.stack.pop());
+		reg.pcDec();
+		
+		reg.intcon.setGIE(true);
+		System.out.println("RETFIE");
 	}
 
 	//------------------- Divers ----------------//
@@ -408,12 +415,5 @@ public class CommandList implements Sim
 			System.out.println("NOP");
 		}
 
-		public void RETFIE() {
-			acc.timer();
-			reg.setPC(reg.stack.pop());
-			reg.pcDec();
-			
-			reg.intcon.setGIE(true);
-			System.out.println("RETFIE");
-		}
+		
 }

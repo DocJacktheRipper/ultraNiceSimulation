@@ -11,9 +11,9 @@ public class CPU extends Thread{
 	public void run()  {
 
     	System.out.println("hallo");
-//				if (GUI.breakpoints.getCellData(Sim.zeilen[Sim.reg.getPC()]).isSelected()) {
-//					Sim.decoder.befehlsaufruf(Sim.reg.getPC());
-//				}
+				if (GUI.breakpoints.getCellData(Sim.zeilen[Sim.reg.getPC()]).isSelected()) {
+					Sim.decoder.befehlsaufruf(Sim.reg.getPC());
+				}
 				
 				while 	(!GUI.interruptSignal 
 						&& !Sim.reg.intcon.isFlag_INTF()
