@@ -89,7 +89,7 @@ public class GUI extends Application implements Sim
     static RadioButton[] toggleA = new RadioButton[5];
     static RadioButton[] toggleB = new RadioButton[8];
 
-    
+    static Label systemTime = new Label("Systemzeit: ");
     
     
 	
@@ -183,10 +183,15 @@ public class GUI extends Application implements Sim
 //					Thread.interrupted();
 //				}
 				cpu = new CPU();
+
+
+				interruptSignal = false;
+				Sim.syTime.starttime = System.currentTimeMillis();
 				cpu.start();
 				stop.setDisable(false);
 				run.setDisable(true);
 
+				
 				
 				
 			}
@@ -200,6 +205,7 @@ public class GUI extends Application implements Sim
 //				    cpu.suspend();
 				interruptSignal = true;
 					stop.setDisable(true);
+					run.setDisable(false);
 
 			}
 		});
@@ -303,7 +309,7 @@ public class GUI extends Application implements Sim
 		
 
 		toggles.getChildren().addAll(toggleBoxA, toggleBoxB);
-		oben.getChildren().addAll(filebutton, toggles);
+		oben.getChildren().addAll(filebutton, toggles, systemTime);
 		controls.getChildren().addAll(stop, run, step, reset);
 		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit, stacktable);
 		conandreg.getChildren().addAll(controls, register);
@@ -431,7 +437,9 @@ public class GUI extends Application implements Sim
 	//------------------------- general Methods ---------------------------------//
 	public static void refreshReg() {
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
-			
+		
+		systemTime.setText("Systemzeit: " + Sim.syTime.systemtime + " ms");
+		
 		carry.setText("C:	" +  reg.status.getC());
 		digitCarry.setText("DC:	" +  reg.status.getDC());
 		Z.setText("Z:	" +  reg.status.getZ());
