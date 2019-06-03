@@ -76,7 +76,7 @@ public class INTCON implements Sim {
 		if(enable) 
 			reg.fReg[11] = reg.fReg[11] | (1 << 7);
 		else
-			reg.fReg[11] = (byte) (reg.fReg[11] | ~(1 << 7));
+			reg.fReg[11] = (byte) (reg.fReg[11] & ~(1 << 7));
 	}
 	
 	/*** All Interrupts ***/
