@@ -359,7 +359,12 @@ public class CommandList implements Sim
 			
 			int wert = acc.getValue(currentC);
 			acc.destinySave(currentC, wert);
-			reg.status.setZ(1); // z -> 1
+			
+			if(wert == 0){
+				reg.status.setZ(1); // z -> 1
+			} if(currentC >> 7 == 1){
+				reg.status.setZ(1);
+			}
 			
 			System.out.println("MOVF");
 		}
