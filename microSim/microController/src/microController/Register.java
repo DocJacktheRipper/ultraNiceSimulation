@@ -19,6 +19,7 @@ public class Register{
 	Watchdog watchdog = new Watchdog();
 
 	
+	//**************** Program Counter ****************//
 	public int pc;
 	
 	public void pcInc() {

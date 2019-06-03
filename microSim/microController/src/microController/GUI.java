@@ -499,9 +499,9 @@ public class GUI extends Application implements Sim
 					// to set at position
 					reg.fReg[direction] = wert | (1 << i);
 					if(direction == 6 && i != 1 && i != 2 && i != 3) {
-						if(i == 0) reg.intcon.setFlagINT();
+						if(i == 0) reg.intcon.setFlag_INTF();
 						
-						else reg.intcon.setFlagRB();
+						else reg.intcon.setFlag_RBIF();
 					}
 					refreshReg();
 					
@@ -563,8 +563,7 @@ public class GUI extends Application implements Sim
 	              new FileChooser.ExtensionFilter("Text", "*.txt") );
 	}
 	public static void setBreakPoint() {
-		//if(reg.intcon.isFlagINT()||reg.intcon.isFlagRB()||reg.intcon.isFlagTimer0()) {
-			
+		//if(reg.intcon.isFlag_INTF()||reg.intcon.isFlag_RBIF()||reg.intcon.isFlagTimer0()) {
 			breakpoints.getCellData(zeilen[reg.getPC()]).setSelected(true);
 		//}
 	}

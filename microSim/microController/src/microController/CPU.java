@@ -16,7 +16,11 @@ public class CPU extends Thread{
 //				}
 				
 				
-				while (!GUI.interruptSignal && !Sim.reg.intcon.isFlagINT()&&!Sim.reg.intcon.isFlagRB()&&!Sim.reg.intcon.isFlagTimer0()&&!GUI.breakpoints.getCellData(Sim.zeilen[Sim.reg.getPC()]).isSelected()
+				while (!GUI.interruptSignal 
+						&& !Sim.reg.intcon.isFlag_INTF()
+						&&!Sim.reg.intcon.isFlag_RBIF()
+						&&!Sim.reg.intcon.isFlag_TOIF()
+						&&!GUI.breakpoints.getCellData(Sim.zeilen[Sim.reg.getPC()]).isSelected()
 						&&!Thread.currentThread().isInterrupted()) {
 
 

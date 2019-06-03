@@ -154,7 +154,7 @@ public class CommandList implements Sim
 		wert = acc.decrement(wert);
 		
 		if(wert == 0) 
-			reg.pcInc();
+			NOP();
 
 		acc.destinySave(currentC, wert);
 		System.out.println("DECFSZ");
@@ -181,7 +181,7 @@ public class CommandList implements Sim
 		wert = acc.increment(wert);
 		acc.destinySave(currentC, wert);
 		if(wert == 0) 
-			reg.pcInc();
+			NOP();
 		
 		System.out.println("INCFSZ");
 	}
@@ -267,7 +267,7 @@ public class CommandList implements Sim
 		int wert = acc.getValue(currentC);
 		wert = (wert >> acc.getBitPosition(currentC)) & 1;
 		if ( wert == 0)
-			reg.pcInc();
+			NOP();
 		
 		System.out.println("BTFSC");
 	}
@@ -278,7 +278,7 @@ public class CommandList implements Sim
 		int wert = acc.getValue(currentC);
 		wert = (wert >> acc.getBitPosition(currentC)) & 1;
 		if (wert == 1)
-			reg.pcInc();
+			NOP();
 		
 		System.out.println("BTFSS");
 	}
@@ -405,6 +405,10 @@ public class CommandList implements Sim
 
 		public void RETFIE() {
 			acc.timer();
+			reg.setPC(reg.stack.pop());
+			reg.pcDec();
+			
+			reg.intcon.setGIE(true);
 			System.out.println("RETFIE");
 		}
 }

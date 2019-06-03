@@ -11,10 +11,9 @@ class Watchdog extends Thread implements Sim {
 	
 	void setPrescaler() {
 		if ((reg.fReg[0x81]&0x8) == 0x8) {
-			prescaler = 2;
-			prescaler = prescaler << (reg.fReg[0x81]&7);
+			prescaler = 1 << (reg.fReg[0x81] & 7);
 		} else
-			prescaler = 2;
+			prescaler = 1;
 	}
 	
 	/**
