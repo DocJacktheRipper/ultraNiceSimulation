@@ -326,7 +326,7 @@ public class CommandList implements Sim
 		reg.wReg = currentC & 0xFF;
 		reg.setPC(reg.stack.pop());
 		reg.pcDec();
-
+		
 		System.out.println("RETLW");
 	}
 	public void RETURN() 
@@ -369,9 +369,11 @@ public class CommandList implements Sim
 			
 			if(wert == 0){
 				reg.status.setZ(1); // z -> 1
-			} if((currentC >> 7 == 1) && wert == reg.fReg[currentC & 0x7F]){
+			}else if((currentC >> 7 == 1) && wert == reg.fReg[currentC & 0x7F]){
 				reg.status.setZ(1);
 			}
+			else 
+				reg.status.setZ(0);
 			
 			System.out.println("MOVF");
 		}
