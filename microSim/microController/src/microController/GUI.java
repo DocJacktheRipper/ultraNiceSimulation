@@ -75,10 +75,10 @@ public class GUI extends Application implements Sim
     TableColumn<StackTable, Integer> stkPos = new TableColumn<>("Pos");
     TableColumn<StackTable, Integer> stkWert = new TableColumn<>("Adr");
     
-    TableColumn<FRegister, Integer> adr0 = new TableColumn<>("BANK0");
-    TableColumn<FRegister, Integer> gpr0 = new TableColumn<>("GPR");
-    TableColumn<FRegister, Integer> adr1 = new TableColumn<>("BANK1");
-    TableColumn<FRegister, Integer> gpr1 = new TableColumn<>("GPR");
+    TableColumn<FRegister, String> adr0 = new TableColumn<>("BANK0");
+    TableColumn<FRegister, String> gpr0 = new TableColumn<>("GPR");
+    TableColumn<FRegister, String> adr1 = new TableColumn<>("BANK1");
+    TableColumn<FRegister, String> gpr1 = new TableColumn<>("GPR");
     
     TableColumn<SFR, String> sadr0 = new TableColumn<>("BANK0");
     TableColumn<SFR, String> sfr0 = new TableColumn<>("SFR");
@@ -265,7 +265,26 @@ public class GUI extends Application implements Sim
 			{
 				reg.fReg[t.getTablePosition().getRow()+0x80+1] = Integer.parseInt(t.getNewValue(),2);
 
-				//System.out.println(Integer.parseInt(sfr0.getCellData(0), 2));
+				refreshReg();
+			}
+		});
+		
+		gpr0.setOnEditCommit(new EventHandler<TableColumn.CellEditEvent<FRegister,String>>() {
+
+			@Override
+			public void handle(CellEditEvent<FRegister, String> t) {
+
+				reg.fReg[t.getTablePosition().getRow()+12] = Integer.parseInt(t.getNewValue(),16);
+				
+				refreshReg();
+			}
+			
+		});
+		gpr1.setOnEditCommit(new EventHandler<TableColumn.CellEditEvent<FRegister,String>>() {
+			@Override
+			public void handle(CellEditEvent<FRegister, String> t) 
+			{
+				reg.fReg[t.getTablePosition().getRow()+12+(0x2E - 0xC)] = Integer.parseInt(t.getNewValue(),16);
 
 				refreshReg();
 			}
@@ -536,6 +555,9 @@ public class GUI extends Application implements Sim
 		sfr0.setCellFactory(TextFieldTableCell.forTableColumn());
 		sfr1.setCellFactory(TextFieldTableCell.forTableColumn());
         sfr.setEditable(true);
+		gpr0.setCellFactory(TextFieldTableCell.forTableColumn());
+		gpr1.setCellFactory(TextFieldTableCell.forTableColumn());
+        regtable.setEditable(true);
 
 	    sfr.getItems().add(new SFR("TMR0", Integer.toBinaryString(reg.fReg[1]), "OPTION", Integer.toBinaryString(reg.fReg[1+0x80])));
 	    sfr.getItems().add(new SFR("PCL", Integer.toBinaryString((reg.fReg[2])), "PCL", Integer.toBinaryString((reg.fReg[2+0x80]))));
