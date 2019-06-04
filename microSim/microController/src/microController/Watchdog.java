@@ -66,6 +66,12 @@ class Watchdog extends Thread implements Sim {
 			counter++;
 			if (counter%prescaler == 0) {
 				time--;
+				try {
+					Thread.sleep(1);
+				} catch (InterruptedException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
 				if(time < 0) {
 					System.out.println("Interrupt from Sleep");
 					SLEEPreset();

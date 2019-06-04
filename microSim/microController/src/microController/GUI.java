@@ -430,6 +430,11 @@ public class GUI extends Application implements Sim
 		reg.fReg[6+0x80] = 0xFF;
 		reg.fReg[1+0x80] = 0xFF; //Option
 		
+		int temp = reg.fReg[3] & 0x1F;
+		temp = temp | (0b11 << 3);
+		reg.fReg[3] = temp;
+		reg.fReg[0x83] = temp;
+		
 		reg.pcReset();
 	}
 

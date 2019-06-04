@@ -400,6 +400,7 @@ public class CommandList implements Sim
 			
 			acc.zeroFlag(wert);
 			acc.destinySave(currentC, wert);
+			System.out.println("SWAPF");
 		}
 
 		public void CLRWDT() {
