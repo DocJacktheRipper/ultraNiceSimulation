@@ -8,6 +8,8 @@ import java.io.FileReader;
 import java.io.IOException;
 
 import javafx.application.Application;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -524,8 +526,32 @@ public class GUI extends Application implements Sim
 	private RadioButton cheatToggle(int i, int direction) {
 		RadioButton b = new RadioButton();
 		
-		b.setOnAction(e -> {
-				if(b.isSelected()) {
+//		b.setOnAction(e -> {
+//				if(b.isSelected()) {
+//					int wert = reg.fReg[direction];
+//					
+//					// Shift to position
+//					// to set at position
+//					reg.fReg[direction] = wert | (1 << i);
+//					if(direction == 6 && i != 1 && i != 2 && i != 3) {
+//						if(i == 0) reg.intcon.setFlag_INTF();
+//						
+//						else reg.intcon.setFlag_RBIF();
+//					}
+//					refreshReg();
+//					
+//				} else {
+//					int wert = reg.fReg[direction];
+//					reg.fReg[direction] = wert & ~(1 << i);
+//					refreshReg();
+//				}
+//		});
+		b.selectedProperty().addListener(new ChangeListener<Boolean>() {
+			@Override
+			public void changed(ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
+
+		        if (newValue && b.isSelected()) { 
+		        	
 					int wert = reg.fReg[direction];
 					
 					// Shift to position
@@ -537,12 +563,14 @@ public class GUI extends Application implements Sim
 						else reg.intcon.setFlag_RBIF();
 					}
 					refreshReg();
-					
-				} else {
+					System.out.println(reg.fReg[0x0B]);
+
+		        } else {
 					int wert = reg.fReg[direction];
 					reg.fReg[direction] = wert & ~(1 << i);
 					refreshReg();
-				}
+		        }
+			}
 		});
 		return b;
 	}
