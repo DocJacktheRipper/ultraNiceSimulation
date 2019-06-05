@@ -159,10 +159,8 @@ class Operations implements Sim{
 	 */
 	int increment(int wert) {
 		
-		wert++;
-		if(wert == 255)
-			wert = 0;
-		zeroFlag(wert);
+		wert = (wert+1) & 0xFF;
+//		zeroFlag(wert);
 		return wert;
 	}
 	/**
@@ -176,7 +174,7 @@ class Operations implements Sim{
 		wert--;
 		if(wert<0) 
 			wert=255;
-		zeroFlag(wert);
+//		zeroFlag(wert);
 		return wert;
 	}
 	
