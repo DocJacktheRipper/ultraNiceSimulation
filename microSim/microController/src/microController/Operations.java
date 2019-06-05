@@ -24,6 +24,11 @@ class Operations implements Sim{
 	{
 		currentC = currentC & 0xFF;
 		
+		if((currentC >> 7)==0) {
+			reg.wReg = wert;
+			return;
+		}
+		
 		if( (currentC & 0x7F) < 0xB) {
 			switch( currentC & 0x7F) {
 			case 0:
@@ -41,18 +46,15 @@ class Operations implements Sim{
 				return;
 			}
 		}
-		if((currentC >> 7)==0) {
-			reg.wReg = wert;
-		} else {
-			reg.fReg[currentC & 0x7F] = wert;
-		}
+		
+		reg.fReg[currentC & 0x7F] = wert;
 	}
 	
 	void saveF(int currentC, int wert) 
 	{
 		currentC = currentC & 0xFF;
 		
-		if( (currentC & 0x7F) < 0x7) {
+		if( (currentC & 0x7F) < 0xB) {
 			switch( currentC & 0x7F) {
 			case 0:
 				reg.fReg[indirect()] = wert;
@@ -79,7 +81,7 @@ class Operations implements Sim{
 	int getValue(int currentC) {
 		currentC = currentC & 0xFF;
 		
-		if( (currentC & 0x7F) < 0x7) {
+		if( (currentC & 0x7F) < 0xB) {
 			switch( currentC & 0x7F) {
 			case 0:
 				return reg.fReg[indirect()];
