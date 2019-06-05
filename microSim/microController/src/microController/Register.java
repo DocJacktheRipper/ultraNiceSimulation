@@ -45,14 +45,15 @@ public class Register{
 	 * @return pc 
 	 */
 	public int getPC() {
-		return fReg[2] + (pc & 0x700);
+//		return fReg[2] + (pc & 0x700);
+		return pc;
 	}
 	public void setPC(int value) {
 		pc = value & (fReg[0xa]<<8 | 0xFF);
 		setPCL();
 	}
 	private void setPCL() {
-		fReg[2] = (byte) pc;
-		fReg[2+0x80] = (byte) pc;
+		fReg[2] = pc & 0xFF;
+		fReg[2+0x80] = pc & 0xFF;
 	}
 }

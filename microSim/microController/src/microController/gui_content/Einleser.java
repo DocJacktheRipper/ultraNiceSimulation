@@ -40,10 +40,16 @@ public class Einleser implements Sim
 			
 			if (line.substring(0, 1).equals("0")) {
 
+				// Befehle rausfiltern
 				String befehl = line.substring(5, 9);
 				zeilen[i] = j;
 				i++;
-				programmBefehle[maxBefehle] = Integer.parseInt(befehl, 16);
+				
+				// Befehlszähler rausfiltern
+				String programmCounter = line.substring(0, 4);
+				int cPC = Integer.parseInt(programmCounter, 16);
+				
+				programmBefehle[cPC] = Integer.parseInt(befehl, 16);
 
 				// System.out.println(line);
 //				System.out.println(programmBefehle[maxBefehle]);
