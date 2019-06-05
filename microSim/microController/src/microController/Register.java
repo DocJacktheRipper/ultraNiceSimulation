@@ -23,7 +23,7 @@ public class Register{
 	public int pc;
 	
 	public void pcInc() {
-		pc++;
+		setPC(pc+1);
 		setPCL();
 	}
 	
@@ -45,8 +45,8 @@ public class Register{
 	 * @return pc 
 	 */
 	public int getPC() {
-//		return fReg[2] + (pc & 0x700);
-		return pc;
+		int p =fReg[2] + (pc & 0x700);
+		return p;
 	}
 	public void setPC(int value) {
 		pc = value & (fReg[0xa]<<8 | 0xFF);
@@ -55,5 +55,5 @@ public class Register{
 	private void setPCL() {
 		fReg[2] = pc & 0xFF;
 		fReg[2+0x80] = pc & 0xFF;
-	}
+}
 }

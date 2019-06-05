@@ -199,6 +199,17 @@ public class GUI extends Application implements Sim
 				
 			}
 		});
+		wdogEnable.setOnAction(e -> {
+			if(reg.watchdog.enabled) {
+				reg.watchdog.enabled = false;
+				wdogEnable.setText("Watchdog aktivieren");
+			}
+			else {
+				reg.watchdog.enabled = true;
+				wdogEnable.setText("Watchdog deaktivieren");
+			}
+			
+		});
 		
 		stop.setOnAction(new EventHandler<ActionEvent>() {
 			@Override
@@ -336,7 +347,7 @@ public class GUI extends Application implements Sim
 		
 		
 
-		toggles.getChildren().addAll(toggleBoxA, toggleBoxB);
+		toggles.getChildren().addAll(toggleBoxA, toggleBoxB, wdogEnable);
 		oben.getChildren().addAll(filebutton, toggles, systemTime);
 		controls.getChildren().addAll(stop, run, step, reset);
 		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit, stacktable);
@@ -416,6 +427,8 @@ public class GUI extends Application implements Sim
 		step.setText("Step");
 		reset.setMinWidth(100);
 		reset.setText("Reset");
+		wdogEnable.setMinWidth(100);
+		wdogEnable.setText("Watchdog deaktivieren");
 
 		
 		stop.setDisable(true);
@@ -437,6 +450,7 @@ public class GUI extends Application implements Sim
 //		GridPane.setMargin(labelsB[0], new Insets(0, 0, 0, 50));
 		VBox.setMargin(filebutton, new Insets(0,0,15,0));
 		HBox.setMargin(toggleBoxA, new Insets(0,50,0,10));
+		HBox.setMargin(wdogEnable, new Insets(0,50,0,50));
 		HBox.setMargin(lst, new Insets(10, 10, 10, 10));
 		VBox.setMargin(stop, new Insets(10, 100, 10, 10));
 		VBox.setMargin(run, new Insets(1, 100, 1, 10));
@@ -457,6 +471,8 @@ public class GUI extends Application implements Sim
 		reg.fReg[5+0x80] = 0xFF; // TRISA/B
 		reg.fReg[6+0x80] = 0xFF;
 		reg.fReg[1+0x80] = 0xFF; //Option
+		reg.fReg[0xA] = 0;
+		reg.fReg[0xA+0x80] = 0;
 		
 		int temp = reg.fReg[3] & 0x1F;
 		temp = temp | (0b11 << 3);
@@ -471,7 +487,7 @@ public class GUI extends Application implements Sim
 	//------------------------- general Methods ---------------------------------//
 	public static void refreshReg() {
 		
-		reg.setPC(reg.fReg[2]);
+//		reg.setPC(reg.fReg[2]);
 		
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
 		

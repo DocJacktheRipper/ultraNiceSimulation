@@ -10,7 +10,7 @@ public interface Sim
 	
 	public static int[] datenSpeicher = new int[128];
 	
-	public static int[] zeilen = new int [300]; 
+	public static int[] zeilen = new int [1024]; 
 	
 	Register reg = new Register();
 	

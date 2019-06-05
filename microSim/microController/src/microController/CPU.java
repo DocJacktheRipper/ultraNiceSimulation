@@ -38,7 +38,7 @@ public class CPU extends Thread{
 				        }); 
 				        
 				        try {
-							Thread.sleep(2);
+							Thread.sleep(5);
 						} catch (InterruptedException e) {
 							e.printStackTrace();
 						}
