@@ -4,6 +4,7 @@ class Watchdog extends Thread implements Sim {
 	private int counter = 0;
 	private int prescaler = 1;
 	private int time = 18000;
+	public boolean enabled = true;
 	
 	Watchdog(){
 		counter = 0;
@@ -20,6 +21,7 @@ class Watchdog extends Thread implements Sim {
 	 * Increments Watchdog-Counter. When reached certain point, throws error-message
 	 */
 	void count() {
+		if(enabled) {
 		counter++;
 		if (counter%prescaler == 0) {
 			time--;
@@ -28,6 +30,7 @@ class Watchdog extends Thread implements Sim {
 						+ "Please terminate Program.");
 				reset();
 			}
+		}
 		}
 	}
 	/**
@@ -63,6 +66,7 @@ class Watchdog extends Thread implements Sim {
 		setPrescaler();
 		
 		while (true) {
+			
 			counter++;
 			if (counter%prescaler == 0) {
 				time--;
@@ -78,6 +82,7 @@ class Watchdog extends Thread implements Sim {
 					break;
 				}
 			}
+			
 		}
 	}
 
