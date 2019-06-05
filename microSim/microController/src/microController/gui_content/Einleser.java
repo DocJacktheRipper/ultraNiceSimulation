@@ -8,9 +8,6 @@ import microController.Sim;
 
 public class Einleser implements Sim
 {
-
-	public int maxBefehle = 0;
-
 	public Einleser()
 	{
 
@@ -31,7 +28,6 @@ public class Einleser implements Sim
 
 	public void werte(String path) throws IOException
 	{
-		maxBefehle = 0;
 		BufferedReader buffer = new BufferedReader(new FileReader(path));
 		String line;
 		int i = 0;
@@ -51,14 +47,10 @@ public class Einleser implements Sim
 				
 				programmBefehle[cPC] = Integer.parseInt(befehl, 16);
 
-				// System.out.println(line);
-//				System.out.println(programmBefehle[maxBefehle]);
-				maxBefehle++;
 			}
 			j++;
 		}
 		System.out.println("Länge: " + programmBefehle.length);
-		System.out.println("Anzahl Befehle:	" + maxBefehle);
 		buffer.close();
 	}
 }

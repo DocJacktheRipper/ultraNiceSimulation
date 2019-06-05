@@ -33,13 +33,12 @@ public class CPU extends Thread{
 				            	GUI.refreshReg();
 				            	GUI.lst.requestFocus();
 								GUI.lst.getSelectionModel().select(Sim.zeilen[Sim.reg.getPC()]);
-								GUI.run.setDisable(true);
-								GUI.stop.setDisable(false);
+
 				              }
 				        }); 
 				        
 				        try {
-							Thread.sleep(1);
+							Thread.sleep(2);
 						} catch (InterruptedException e) {
 							e.printStackTrace();
 						}

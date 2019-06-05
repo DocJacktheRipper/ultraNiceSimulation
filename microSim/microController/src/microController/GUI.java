@@ -50,6 +50,7 @@ public class GUI extends Application implements Sim
 	Button step = new Button();
 	Button reset = new Button();
 	Button filebutton = new Button();
+	Button wdogEnable = new Button();
 	public static Button stop = new Button();
 
 	
@@ -232,7 +233,6 @@ public class GUI extends Application implements Sim
 				run.setDisable(false);
 			    reg.pcReset();
 			    reg.wReg = 0;
-			    leser.maxBefehle = 0;
 			    
 			    reg.status.set_PD(1);
 			    
@@ -470,6 +470,9 @@ public class GUI extends Application implements Sim
 
 	//------------------------- general Methods ---------------------------------//
 	public static void refreshReg() {
+		
+		reg.setPC(reg.fReg[2]);
+		
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
 		
 		systemTime.setText("Systemzeit: " + Sim.syTime.systemtime + " ms");
@@ -641,9 +644,9 @@ public class GUI extends Application implements Sim
 	              new FileChooser.ExtensionFilter("Text", "*.txt") );
 	}
 	public static void setBreakPoint() {
-		//if(reg.intcon.isFlag_INTF()||reg.intcon.isFlag_RBIF()||reg.intcon.isFlagTimer0()) {
 			breakpoints.getCellData(zeilen[reg.getPC()]).setSelected(true);
-		//}
+			run.setDisable(false);
+			stop.setDisable(true);
 	}
 
 	public static void main(String[] args)
