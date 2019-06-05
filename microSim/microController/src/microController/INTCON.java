@@ -64,13 +64,25 @@ public class INTCON implements Sim {
 	
 	/**************** Set Flags *********************/
 	public void setFlag_INTF() {
-		if(isEnabledINT()) reg.fReg[11] = (byte) (reg.fReg[11] | (1 << 1));
+		if(isEnabledINT()) {
+			reg.fReg[11] = (reg.fReg[11] | (1 << 1)) & 0xFF;
+			reg.fReg[11+0x80] = (reg.fReg[11] | (1 << 1)) & 0xFF;
+			interrupt();
+		}
 	}
 	public void setFlag_RBIF() {
-		if(isEnabledRB()) reg.fReg[11] = (byte) (reg.fReg[11] | (1 << 0));
+		if(isEnabledRB()) {
+			reg.fReg[11] = (reg.fReg[11] | (1 << 0)) & 0xFF;
+			reg.fReg[11+0x80] = (reg.fReg[11] | (1 << 0)) & 0xFF;
+			interrupt();
+		}	 
 	}
 	public void setFlag_TOIF() {
-		if(isEnabledTimer0()) reg.fReg[11] = (byte) (reg.fReg[11] | (1 << 2));
+		if(isEnabledTimer0()) {
+			reg.fReg[11] = (reg.fReg[11] | (1 << 2)) & 0xFF;
+			reg.fReg[11+0x80] = (reg.fReg[11] | (1 << 2)) & 0xFF;
+			interrupt();
+		}
 	}
 	public void setGIE(boolean enable) {
 		if(enable) 
@@ -85,5 +97,7 @@ public class INTCON implements Sim {
 		reg.stack.push(reg.pc +1);
 		reg.setPC(0x4);
 		GUI.setBreakPoint(); // TODO right?
+    	GUI.lst.requestFocus();
+		GUI.lst.getSelectionModel().select(Sim.zeilen[Sim.reg.getPC()]);
 	}
 }

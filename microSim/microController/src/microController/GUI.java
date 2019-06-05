@@ -248,7 +248,8 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(CellEditEvent<SFR, String> t) {
 
-				if(t.getTablePosition().getRow()+1 == 3 || t.getTablePosition().getRow()+1 == 4) {
+				int p = t.getTablePosition().getRow()+1;
+				if(p == 2 || p == 3 || p == 4 || p == 10 || p == 11) {
 				    reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
 				    reg.fReg[t.getTablePosition().getRow()+1+0x80] = Integer.parseInt(t.getNewValue(),2);
 				}
@@ -265,8 +266,14 @@ public class GUI extends Application implements Sim
 			@Override
 			public void handle(CellEditEvent<SFR, String> t) 
 			{
+				int p = t.getTablePosition().getRow()+1;
+				if(p == 2 || p == 3 || p == 4 || p == 10 || p == 11) {
 				reg.fReg[t.getTablePosition().getRow()+0x80+1] = Integer.parseInt(t.getNewValue(),2);
-
+			    reg.fReg[t.getTablePosition().getRow()+1] = Integer.parseInt(t.getNewValue(),2);
+				}
+				else {
+					reg.fReg[t.getTablePosition().getRow()+0x80+1] = Integer.parseInt(t.getNewValue(),2);
+				}
 				refreshReg();
 			}
 		});
@@ -558,16 +565,23 @@ public class GUI extends Application implements Sim
 					// to set at position
 					reg.fReg[direction] = wert | (1 << i);
 					if(direction == 6 && i != 1 && i != 2 && i != 3) {
-						if(i == 0) reg.intcon.setFlag_INTF();
+						if(i == 0 && (reg.fReg[0x81]>>6 & 0b1)==1 ) reg.intcon.setFlag_INTF();
 						
-						else reg.intcon.setFlag_RBIF();
+						else if(i!=0) reg.intcon.setFlag_RBIF();
 					}
+					System.out.println("hi");
 					refreshReg();
-					System.out.println(reg.fReg[0x0B]);
 
-		        } else {
+
+		        } else if(!b.isSelected()){
 					int wert = reg.fReg[direction];
 					reg.fReg[direction] = wert & ~(1 << i);
+					if(direction == 6 && i != 1 && i != 2 && i != 3) {
+						if(i == 0 && (reg.fReg[0x81]>>6 & 0b1)==0 ) reg.intcon.setFlag_INTF();
+						
+						else if(i!=0) reg.intcon.setFlag_RBIF();
+					}
+					System.out.println("ih");
 					refreshReg();
 		        }
 			}

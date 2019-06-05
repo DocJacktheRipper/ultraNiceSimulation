@@ -17,8 +17,6 @@ public class Timer0 implements Sim
 				
 				if(reg.intcon.isEnabledTimer0() && !reg.intcon.isFlag_TOIF()) {
 					reg.intcon.setFlag_TOIF();
-//					reg.fReg[11] = (reg.fReg[11] & ~(1 << 5));
-					reg.intcon.interrupt();
 				}
 			}
 		}

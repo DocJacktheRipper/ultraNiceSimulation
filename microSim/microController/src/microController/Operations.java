@@ -24,7 +24,7 @@ class Operations implements Sim{
 	{
 		currentC = currentC & 0xFF;
 		
-		if( (currentC & 0x7F) < 0x7) {
+		if( (currentC & 0x7F) < 0xB) {
 			switch( currentC & 0x7F) {
 			case 0:
 				reg.fReg[indirect()] = wert;
@@ -32,6 +32,8 @@ class Operations implements Sim{
 			case 2:
 			case 3:
 			case 4:
+			case 10:
+			case 11:
 				synchrFSR(currentC, wert);
 				return;
 			default:
@@ -58,6 +60,8 @@ class Operations implements Sim{
 			case 2:
 			case 3:
 			case 4:
+			case 10:
+			case 11:
 				synchrFSR(currentC, wert);
 				return;
 			default:
@@ -82,6 +86,8 @@ class Operations implements Sim{
 			case 2:
 			case 3:
 			case 4:
+			case 10:
+			case 11:
 				return reg.fReg[currentC & 0x7F];
 			default:
 				return reg.fReg[getBank(currentC)];

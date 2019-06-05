@@ -306,7 +306,7 @@ public class CommandList implements Sim
 	{
 		acc.timer();
 		currentC = currentC & 0x7F;
-		reg.fReg[currentC] = 0;
+		acc.saveF(currentC, 0);
 		reg.status.setZ(1);
 		
 		System.out.println("CLRF");
