@@ -290,7 +290,7 @@ public class CommandList implements Sim
 	{
 		acc.timer2();
 		System.out.println("CALL");
-		reg.stack.push(reg.getPC()+1);
+		reg.stack.push(reg.getPC());
 		
 		reg.setPC(currentC & 0x7FF);
 	}
@@ -325,7 +325,6 @@ public class CommandList implements Sim
 		acc.timer2();
 		reg.wReg = currentC & 0xFF;
 		reg.setPC(reg.stack.pop());
-		reg.pcDec();
 		
 		System.out.println("RETLW");
 	}
@@ -334,12 +333,10 @@ public class CommandList implements Sim
 		acc.timer2();
 		System.out.println("RETURN");
 		reg.setPC(reg.stack.pop());
-		reg.pcDec();
 	}
 	public void RETFIE() {
 		acc.timer2();
 		reg.setPC(reg.stack.pop());
-		reg.pcDec();
 		
 		reg.intcon.setGIE(true);
 		System.out.println("RETFIE");
