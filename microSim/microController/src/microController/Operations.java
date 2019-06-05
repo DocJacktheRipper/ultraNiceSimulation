@@ -24,9 +24,9 @@ class Operations implements Sim{
 	{
 		currentC = currentC & 0xFF;
 		
-		if((currentC >> 7)==0) {
-			reg.wReg = wert;
-			return;
+		if((currentC >> 7)==0) { 
+			reg.wReg = wert; 
+			return; 
 		}
 		
 		if( (currentC & 0x7F) < 0xB) {
