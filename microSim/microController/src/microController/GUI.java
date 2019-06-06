@@ -93,6 +93,7 @@ public class GUI extends Application implements Sim
     static RadioButton[] toggleB = new RadioButton[8];
 
     static Label systemTime = new Label("Systemzeit: ");
+    static Label wdTime = new Label("Watchdog: ");
     
     
 	
@@ -201,12 +202,16 @@ public class GUI extends Application implements Sim
 		});
 		wdogEnable.setOnAction(e -> {
 			if(reg.watchdog.enabled) {
+				reg.watchdog.reset();
 				reg.watchdog.enabled = false;
 				wdogEnable.setText("Watchdog aktivieren");
 			}
 			else {
+				reg.status.set_PD(0);
+				reg.status.set_TO(0);
 				reg.watchdog.enabled = true;
 				wdogEnable.setText("Watchdog deaktivieren");
+				refreshReg();
 			}
 			
 		});
@@ -348,7 +353,7 @@ public class GUI extends Application implements Sim
 		
 
 		toggles.getChildren().addAll(toggleBoxA, toggleBoxB, wdogEnable);
-		oben.getChildren().addAll(filebutton, toggles, systemTime);
+		oben.getChildren().addAll(filebutton, toggles, systemTime, wdTime);
 		controls.getChildren().addAll(stop, run, step, reset);
 		register.getChildren().addAll(wreg, carry, digitCarry, Z, RP0_bit, stacktable);
 		conandreg.getChildren().addAll(controls, register);
@@ -458,7 +463,7 @@ public class GUI extends Application implements Sim
 		VBox.setMargin(reset, new Insets(10, 1, 1, 10)); 
 
 		primaryStage.setTitle("PIC 16F84");
-		primaryStage.setScene(new Scene(root, 1300, 600));
+		primaryStage.setScene(new Scene(root, 1300, 650));
 		primaryStage.show();
 	}
 	/*----------------------------------------------------------------------------*/
@@ -486,8 +491,8 @@ public class GUI extends Application implements Sim
 
 	//------------------------- general Methods ---------------------------------//
 	public static void refreshReg() {
-		
-//		reg.setPC(reg.fReg[2]);
+
+		wdTime.setText("Watchdog: " + reg.watchdog.time);
 		
 		wreg.setText("W-reg:	" +  Integer.toHexString( reg.wReg));
 		
@@ -588,7 +593,7 @@ public class GUI extends Application implements Sim
 						
 						else if(i!=0) reg.intcon.setFlag_RBIF();
 					}
-					System.out.println("hi");
+//					System.out.println("hi");
 					refreshReg();
 
 
@@ -600,7 +605,7 @@ public class GUI extends Application implements Sim
 						
 						else if(i!=0) reg.intcon.setFlag_RBIF();
 					}
-					System.out.println("ih");
+//					System.out.println("ih");
 					refreshReg();
 		        }
 			}

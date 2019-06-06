@@ -3,7 +3,7 @@ package microController;
 class Watchdog extends Thread implements Sim {
 	private int counter = 0;
 	private int prescaler = 1;
-	private int time = 18000;
+	int time = 18000;
 	public boolean enabled = true;
 	
 	Watchdog(){
@@ -41,10 +41,10 @@ class Watchdog extends Thread implements Sim {
 		counter = 0;
 		
 		// Status 
-		int temp = alleBefehle.acc.getValue(3);
-		temp = temp & 7;
+		reg.fReg[3] = reg.fReg[3] & 0x1F;
+		reg.fReg[0x83] = reg.fReg[3] & 0x1F;
 		reg.status.set_PD(1);
-		reg.status.set_TO(1);
+		reg.status.set_TO(0);
 		
 		// Der Rest
 	    reg.fReg[1] = 0;
@@ -52,6 +52,7 @@ class Watchdog extends Thread implements Sim {
 		reg.fReg[5+0x80] = 0x1F;
 		reg.fReg[6+0x80] = 0xFF;
 		reg.fReg[1+0x80] = 0xFF;
+
 		
 		reg.pcReset();
 	}
@@ -64,6 +65,7 @@ class Watchdog extends Thread implements Sim {
 	{
 		resetWD();
 		setPrescaler();
+		reg.status.set_PD(0);
 		
 		while (true) {
 			
@@ -93,7 +95,9 @@ class Watchdog extends Thread implements Sim {
 		// Status 
 		int temp = alleBefehle.acc.getValue(3);
 		temp = temp & 7;
-		reg.status.set_PD(1);
+		reg.fReg[3] = temp;
+		reg.fReg[0x83] = temp;
+		reg.status.set_PD(0);
 		reg.status.set_TO(1);
 		
 		// Der Rest
@@ -103,7 +107,6 @@ class Watchdog extends Thread implements Sim {
 		reg.fReg[6+0x80] = 0xFF;
 		reg.fReg[1+0x80] = 0xFF;
 		
-		reg.status.set_PD(0);
 	}
 	
 }
